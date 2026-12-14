@@ -1,4 +1,6 @@
 // Datenmodelle (Podcast, Episode, Kapitel) + Format-Hilfen.
+String _s(dynamic v) => v?.toString() ?? '';
+
 class Podcast {
   final String title, artist, feedUrl, image, genre, released;
   Podcast(this.title, this.artist, this.feedUrl, this.image, this.genre, [this.released = '']);
@@ -11,14 +13,13 @@ class Podcast {
     'released': released,
   };
   factory Podcast.fromJson(Map<String, dynamic> j) => Podcast(
-    j['title'] ?? '',
-    j['artist'] ?? '',
-    j['feedUrl'] ?? '',
-    j['image'] ?? '',
-    j['genre'] ?? '',
-    j['released'] ?? '',
-  );
-}
+    _s(j['title']),
+    _s(j['artist']),
+    _s(j['feedUrl']),
+    _s(j['image']),
+    _s(j['genre']),
+    _s(j['released']),
+  );}
 
 class Episode {
   final String title, podcast, url, image, date, desc, duration, guid;
@@ -49,15 +50,15 @@ class Episode {
     'chaptersUrl': chaptersUrl,
   };
   factory Episode.fromJson(Map<String, dynamic> j) => Episode(
-    j['title'] ?? '',
-    j['podcast'] ?? '',
-    j['url'] ?? '',
-    j['image'] ?? '',
-    j['date'] ?? '',
-    j['desc'] ?? '',
-    j['duration'] ?? '',
-    j['guid'] ?? '',
-    j['chaptersUrl'] ?? '',
+    _s(j['title']),
+    _s(j['podcast']),
+    _s(j['url']),
+    _s(j['image']),
+    _s(j['date']),
+    _s(j['desc']),
+    _s(j['duration']),
+    _s(j['guid']),
+    _s(j['chaptersUrl']),
   );
 }
 
