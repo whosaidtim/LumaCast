@@ -351,7 +351,7 @@ class SettingsPage extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
-                      'assets/icons/ic_launcher.png',
+                      'assets/icons/ic_launcher_foreground.png',
                       width: 44,
                       height: 44,
                       errorBuilder: (_, __, ___) =>
