@@ -531,10 +531,12 @@ Widget skipButton(Player player, {required bool forward}) {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              forward ? Icons.forward : Icons.replay,
-              size: 24,
-            ), // keine Zahl im Icon - die Dauer steht darunter
+            // Kreis-Pfeil: rechts = gespiegeltes Replay-Icon (gleiche Form wie links), keine Zahl im Icon
+            Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()..scale(forward ? -1.0 : 1.0, 1.0, 1.0),
+              child: const Icon(Icons.replay, size: 24),
+            ),
             Text('${sec}s', style: const TextStyle(fontSize: 9, height: 0.9)),
           ],
         ),
