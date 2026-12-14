@@ -28,8 +28,11 @@ class _CastSheetBodyState extends State<CastSheetBody> {
   @override
   void initState() {
     super.initState();
+    // Scan erst nach dem ersten Frame starten, sonst notifyListeners() während der Build-Phase
     if (!cast.isConnected && cast.devices.isEmpty) {
-      cast.scan();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) cast.scan();
+      });
     }
   }
 
