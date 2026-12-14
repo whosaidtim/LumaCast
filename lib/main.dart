@@ -1164,6 +1164,15 @@ Future<void> saveThemeMode(ThemeMode m) async {
   );
 }
 
+// Skalierung der Skip-Slider: bis 60s in 5s-Schritten, danach in Minuten-Schritten (max. 5 Min.)
+// Indizes 0..15 -> 5,10,...,60,120,180,240,300 Sekunden
+int skipIndexToSeconds(int idx) => idx <= 11 ? 5 + idx * 5 : 60 + (idx - 11) * 60;
+int secondsToSkipIndex(int sec) {
+  if (sec <= 60) return ((sec - 5) / 5).round().clamp(0, 11);
+  return (11 + ((sec - 60) / 60).round()).clamp(0, 15);
+}
+String skipLabel(int sec) => sec < 60 ? '${sec}s' : '${sec ~/ 60} Min.';
+
 class SettingsPage extends StatelessWidget {
   final Store store;
   final Player player;
@@ -1236,56 +1245,56 @@ class SettingsPage extends StatelessWidget {
             leading: const Icon(Icons.replay_10),
             title: const Text('Zurück springen'),
             trailing: Text(
-              '${store.skipBackSec}s',
+              skipLabel(store.skipBackSec),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Slider(
-              value: store.skipBackSec.toDouble(),
-              min: 5,
-              max: 300,
-              divisions: 59,
-              label: '${store.skipBackSec}s',
+              value: secondsToSkipIndex(store.skipBackSec).toDouble(),
+              min: 0,
+              max: 15,
+              divisions: 15,
+              label: skipLabel(store.skipBackSec),
               onChanged: (v) {
-                store.skipBackSec = v.round();
-                player.skipBackSec = v.round();
+                final sec = skipIndexToSeconds(v.round());
+                store.skipBackSec = sec;
+                player.skipBackSec = sec;
                 store.notifyListeners();
               },
-              onChangeEnd: (v) =>
-                  store.setSkipDurations(v.round(), store.skipFwdSec),
+              onChangeEnd: (v) => store.setSkipDurations(skipIndexToSeconds(v.round()), store.skipFwdSec),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.forward_30),
             title: const Text('Vorwärts springen'),
             trailing: Text(
-              '${store.skipFwdSec}s',
+              skipLabel(store.skipFwdSec),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Slider(
-              value: store.skipFwdSec.toDouble(),
-              min: 5,
-              max: 300,
-              divisions: 59,
-              label: '${store.skipFwdSec}s',
+              value: secondsToSkipIndex(store.skipFwdSec).toDouble(),
+              min: 0,
+              max: 15,
+              divisions: 15,
+              label: skipLabel(store.skipFwdSec),
               onChanged: (v) {
-                store.skipFwdSec = v.round();
-                player.skipFwdSec = v.round();
+                final sec = skipIndexToSeconds(v.round());
+                store.skipFwdSec = sec;
+                player.skipFwdSec = sec;
                 store.notifyListeners();
               },
-              onChangeEnd: (v) =>
-                  store.setSkipDurations(store.skipBackSec, v.round()),
+              onChangeEnd: (v) => store.setSkipDurations(store.skipBackSec, skipIndexToSeconds(v.round())),
             ),
           ),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'Bereich: 5 Sekunden bis 5 Minuten (Schritte zu 5 s)',
+              'Bis 1 Minute in 5-Sekunden-Schritten, danach in Minuten-Schritten (max. 5 Min.)',
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ),
