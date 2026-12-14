@@ -176,44 +176,52 @@ class _Explore extends State<Explore> {
                   ),
                 ),
               ),
-              SizedBox(
-                height: 196,
-                child: FutureBuilder<List<Podcast>>(
-                  future: trendingFuture,
-                  builder: (c, snap) {
-                    if (snap.connectionState == ConnectionState.waiting)
-                      return trendingSkeleton();
-                    if (snap.hasError || !snap.hasData || snap.data!.isEmpty) {
-                      return Center(
-                        child: TextButton.icon(
-                          icon: const Icon(Icons.refresh),
-                          label: const Text(
-                            'Trending konnte nicht geladen werden – erneut versuchen',
-                          ),
-                          onPressed: () =>
-                              setState(() => trendingFuture = fetchTrending()),
+              FutureBuilder<List<Podcast>>(
+                future: trendingFuture,
+                builder: (c, snap) {
+                  if (snap.connectionState == ConnectionState.waiting)
+                    return trendingSkeleton();
+                  if (snap.hasError || !snap.hasData || snap.data!.isEmpty) {
+                    return Center(
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.refresh),
+                        label: const Text(
+                          'Trending konnte nicht geladen werden – erneut versuchen',
                         ),
-                      );
-                    }
-                    final list = snap.data!;
-                    return ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: list.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 14),
-                      itemBuilder: (c, idx) {
-                        final pp = list[idx];
-                        return InkWell(
-                          onTap: () =>
-                              openPodcast(c, pp, widget.player, widget.store),
-                          child: SizedBox(
-                            width: 112,
+                        onPressed: () =>
+                            setState(() => trendingFuture = fetchTrending()),
+                      ),
+                    );
+                  }
+                  final list = snap.data!;
+                  // Vollbreiten-Grid: Spalten nach Fensterbreite, Umbruch in die nächste Zeile
+                  return LayoutBuilder(
+                    builder: (c, cons) {
+                      final count = (cons.maxWidth / 170).floor().clamp(2, 8);
+                      final cellW =
+                          (cons.maxWidth - 32 - 14 * (count - 1)) / count;
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: count,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          mainAxisExtent: cellW + 64,
+                        ),
+                        itemCount: list.length,
+                        itemBuilder: (c, idx) {
+                          final pp = list[idx];
+                          return InkWell(
+                            onTap: () =>
+                                openPodcast(c, pp, widget.player, widget.store),
                             child: Stack(
                               children: [
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    art(pp.image, 112, pp.title),
+                                    art(pp.image, cellW, pp.title),
                                     const SizedBox(height: 8),
                                     Text(
                                       pp.title,
@@ -237,8 +245,8 @@ class _Explore extends State<Explore> {
                                   ],
                                 ),
                                 Positioned(
-                                  right: 4,
-                                  bottom: 84,
+                                  right: 6,
+                                  top: cellW - 44,
                                   child: FloatingActionButton.small(
                                     heroTag: 'sub-${pp.feedUrl}',
                                     backgroundColor: Theme.of(c)
@@ -255,12 +263,12 @@ class _Explore extends State<Explore> {
                                 ),
                               ],
                             ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
               ),
               const SizedBox(height: 16),
             ],
