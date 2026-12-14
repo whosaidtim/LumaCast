@@ -1,0 +1,148 @@
+// Aktivität: Warteschlange, Verlauf und Abos als Tabs.
+import 'package:flutter/material.dart';
+import '../backend/models.dart';
+import '../backend/podcast_service.dart';
+import '../backend/player.dart';
+import '../backend/store.dart';
+import '../backend/import_export.dart';
+import 'widgets.dart';
+import 'episode_detail.dart';
+class ActivityPage extends StatelessWidget {
+  final Store store;
+  final Player player;
+  const ActivityPage(this.store, this.player, {super.key});
+  @override
+  Widget build(BuildContext c) => DefaultTabController(
+    length: 3,
+    child: Column(
+      children: [
+        TabBar(
+          labelColor: Theme.of(c).colorScheme.primary,
+          unselectedLabelColor: Theme.of(c).colorScheme.onSurfaceVariant,
+          indicatorColor: Theme.of(c).colorScheme.primary,
+          tabs: const [
+            Tab(text: 'Warteschlange'),
+            Tab(text: 'Verlauf'),
+            Tab(text: 'Abos'),
+          ],
+        ),
+        Expanded(
+          child: TabBarView(
+            children: [
+              QueueList(player),
+              store.history.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'Noch keine Wiedergaben\nGespielte Episoden erscheinen hier.',
+                      ),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: store.history
+                          .map((e) => episodeCard(c, e, player, played: true))
+                          .toList(),
+                    ),
+              Subs(store, player, () {}),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// ---------- Import / Export (JSON + OPML) ----------
+
+class Subs extends StatelessWidget {
+  final Store store;
+  final Player player;
+  final VoidCallback toExplore;
+  const Subs(this.store, this.player, this.toExplore, {super.key});
+
+  @override
+  Widget build(BuildContext c) => Column(
+    children: [
+      Expanded(
+        child: store.subs.isEmpty
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.subscriptions,
+                      size: 80,
+                      color: Colors.white24,
+                    ),
+                    const Text('Noch keine Abos'),
+                    const SizedBox(height: 8),
+                    ElevatedButton(
+                      onPressed: toExplore,
+                      child: const Text('Podcasts entdecken'),
+                    ),
+                  ],
+                ),
+              )
+            : ListView.builder(
+                itemCount: store.subs.length,
+                itemBuilder: (c, i) {
+                  final pp = store.subs[i];
+                  return ListTile(
+                    leading: art(pp.image, 56, pp.title),
+                    title: Text(pp.title),
+                    subtitle: Text(pp.artist),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.remove_circle_outline),
+                      onPressed: () => store.toggle(pp),
+                    ),
+                    onTap: () => openPodcast(c, pp, player, store),
+                  );
+                },
+              ),
+      ),
+    ],
+  );
+}
+
+class QueueList extends StatelessWidget {
+  final Player player;
+  const QueueList(this.player, {super.key});
+  @override
+  Widget build(BuildContext c) => AnimatedBuilder(
+    animation: player,
+    builder: (c, _) => player.queue.isEmpty
+        ? const Center(
+            child: Text(
+              'Warteschlange ist leer\nTippe auf die Playlist-Schaltfläche bei einer Episode, um sie hinzuzufügen.',
+            ),
+          )
+        : ReorderableListView.builder(
+            itemCount: player.queue.length,
+            onReorder: (a, b) {
+              final e = player.queue.removeAt(a);
+              player.queue.insert(b > a ? b - 1 : b, e);
+              player.touch();
+            },
+            itemBuilder: (c, i) {
+              final e = player.queue[i];
+              return ListTile(
+                key: ValueKey(e.url + e.title),
+                leading: art(e.image, 48),
+                title: Text(e.title, maxLines: 1),
+                subtitle: Text(e.podcast),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () {
+                    player.queue.removeAt(i);
+                    player.touch();
+                  },
+                ),
+                onTap: () {
+                  final next = player.queue.removeAt(i);
+                  player.play(next);
+                },
+              );
+            },
+          ),
+  );
+}
+

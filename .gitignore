@@ -49,3 +49,6 @@ app.*.map.json
 
 # Lokale Analyse-Artefakte (APKs, Dekompilate, Wayback-Grab) nicht versionieren
 analyse/
+
+# Lokale Arbeitsanweisungen (nicht versionieren)
+AGENTS.md

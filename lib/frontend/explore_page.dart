@@ -1,0 +1,216 @@
+// Entdecken: Suche (iTunes + GPodder), Kategorien und Trending-Reihe.
+import 'package:flutter/material.dart';
+import '../backend/models.dart';
+import '../backend/podcast_service.dart';
+import '../backend/player.dart';
+import '../backend/store.dart';
+import '../backend/import_export.dart';
+import 'widgets.dart';
+import 'episode_detail.dart';
+class Explore extends StatefulWidget {
+  final Store store;
+  final Player player;
+  const Explore(this.store, this.player, {super.key});
+  @override
+  State<Explore> createState() => _Explore();
+}
+
+class _Explore extends State<Explore> {
+  late Future<List<Podcast>> trendingFuture;
+  final ctl = TextEditingController();
+  List<Podcast> res = [];
+  bool busy = false;
+  String? err;
+  Future<void> go() async {
+    setState(() => busy = true);
+    try {
+      res = await searchPodcasts(
+        ctl.text.trim().isEmpty ? 'Tagesschau' : ctl.text,
+      );
+      err = null;
+    } catch (e) {
+      err = '$e';
+    }
+    setState(() => busy = false);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    trendingFuture = fetchTrending();
+    go();
+  }
+
+  @override
+  Widget build(BuildContext c) => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: TextField(
+          controller: ctl,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            hintText: 'Podcasts suchen …',
+            filled: true,
+            fillColor: const Color(0xFF303134),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(28),
+              borderSide: BorderSide.none,
+            ),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.arrow_forward),
+              onPressed: go,
+            ),
+          ),
+          onSubmitted: (_) => go(),
+        ),
+      ),
+      SizedBox(
+        height: 44,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          children: [
+            for (final cat in [
+              'Für dich',
+              'Nachrichten',
+              'Wirtschaft',
+              'Kunst',
+              'Comedy',
+              'Wissenschaft',
+            ])
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ActionChip(
+                  label: Text(cat),
+                  onPressed: () {
+                    ctl.text = cat == 'Für dich' ? 'Tagesschau' : cat;
+                    go();
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'Beliebt & Trend',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ),
+      ),
+      SizedBox(
+        height: 196,
+        child: FutureBuilder<List<Podcast>>(
+          future: trendingFuture,
+          builder: (c, snap) {
+            if (snap.connectionState == ConnectionState.waiting) return trendingSkeleton();
+            if (snap.hasError || !snap.hasData || snap.data!.isEmpty) {
+              return Center(
+                child: TextButton.icon(
+                  icon: const Icon(Icons.refresh),
+                  label: const Text(
+                    'Trending konnte nicht geladen werden – erneut versuchen',
+                  ),
+                  onPressed: () =>
+                      setState(() => trendingFuture = fetchTrending()),
+                ),
+              );
+            }
+            final list = snap.data!;
+            return ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: list.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 14),
+              itemBuilder: (c, idx) {
+                final pp = list[idx];
+                return InkWell(
+                  onTap: () => openPodcast(c, pp, widget.player, widget.store),
+                  child: SizedBox(
+                    width: 112,
+                    child: Stack(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            art(pp.image, 112, pp.title),
+                            const SizedBox(height: 8),
+                            Text(
+                              pp.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              pp.artist,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(c).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Positioned(
+                          right: 4,
+                          bottom: 84,
+                          child: FloatingActionButton.small(
+                            heroTag: 'sub-${pp.feedUrl}',
+                            backgroundColor: Theme.of(c)
+                                .colorScheme
+                                .secondaryContainer,
+                            onPressed: () => widget.store.toggle(pp),
+                            child: Icon(
+                              widget.store.isSub(pp) ? Icons.check : Icons.add,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: 8),
+      const SizedBox(height: 8),
+      if (busy) const LinearProgressIndicator(),
+      Expanded(
+        child: res.isEmpty
+            ? Center(child: Text(err ?? 'Keine Ergebnisse'))
+            : ListView.builder(
+                itemCount: res.length,
+                itemBuilder: (c, i) {
+                  final p = res[i];
+                  return ListTile(
+                    leading: art(p.image, 56),
+                    title: Text(p.title),
+                    subtitle: Text('${p.artist} · ${p.genre}'),
+                    trailing: IconButton(
+                      icon: Icon(
+                        widget.store.isSub(p)
+                            ? Icons.check_circle
+                            : Icons.add_circle_outline,
+                      ),
+                      tooltip: 'Abonnieren',
+                      onPressed: () => widget.store.toggle(p),
+                    ),
+                    onTap: () => openPodcast(c, p, widget.player, widget.store),
+                  );
+                },
+              ),
+      ),
+    ],
+  );
+}
+
