@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LumaCast
+GenericName=Podcast Player
+Comment=Ein moderner Podcast Player im Material You Design
+Exec=LumaCast
+Icon=de.whosaidtim.lumacast
+Categories=AudioVideo;Audio;
+Terminal=false
+StartupWMClass=de.whosaidtim.lumacast
