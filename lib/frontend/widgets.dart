@@ -193,7 +193,7 @@ Widget episodeCard(
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      e.date,
+                      formatPubDate(e.date),
                       style: TextStyle(
                         color: Theme.of(c).colorScheme.onSurfaceVariant,
                         fontSize: 12,

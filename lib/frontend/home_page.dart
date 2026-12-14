@@ -50,6 +50,15 @@ class _Home extends State<Home> {
           all.addAll((await fetchFeed(p)).take(5));
         } catch (_) {}
       }
+      // Über alle Abos hinweg chronologisch sortieren (neueste zuerst)
+      all.sort((a, b) {
+        final da = parsePubDate(a.date);
+        final db = parsePubDate(b.date);
+        if (da == null && db == null) return 0;
+        if (da == null) return 1;
+        if (db == null) return -1;
+        return db.compareTo(da);
+      });
       if (mounted)
         setState(() {
           eps = all;

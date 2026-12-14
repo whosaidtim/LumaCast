@@ -42,7 +42,7 @@ void openEpisodeDetail(BuildContext c, Episode e, Player player) {
                       ),
                     ),
                     Text(
-                      e.date,
+                      formatPubDate(e.date),
                       style: TextStyle(
                         color: Theme.of(c).colorScheme.onSurfaceVariant,
                       ),
@@ -191,7 +191,7 @@ void openPodcast(BuildContext c, Podcast p, Player player, Store store) {
               ...s.data!.map(
                 (e) => ListTile(
                   title: Text(e.title),
-                  subtitle: Text(e.date),
+                  subtitle: Text(formatPubDate(e.date)),
                   trailing: const Icon(Icons.play_circle_fill),
                   onTap: () {
                     player.play(e);
