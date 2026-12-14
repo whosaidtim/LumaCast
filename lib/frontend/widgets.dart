@@ -534,7 +534,8 @@ Widget skipButton(Player player, {required bool forward}) {
             // Kreis-Pfeil: rechts = gespiegeltes Replay-Icon (gleiche Form wie links), keine Zahl im Icon
             Transform(
               alignment: Alignment.center,
-              transform: Matrix4.identity()..scale(forward ? -1.0 : 1.0, 1.0, 1.0),
+              transform: Matrix4.identity()
+                ..scale(forward ? -1.0 : 1.0, 1.0, 1.0),
               child: const Icon(Icons.replay, size: 24),
             ),
             Text('${sec}s', style: const TextStyle(fontSize: 9, height: 0.9)),
@@ -574,19 +575,29 @@ class MiniPlayer extends StatelessWidget {
               maxLines: 1,
             ),
             onTap: onOpen,
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                skipButton(player, forward: false),
-                IconButton(
-                  icon: Icon(
-                    player.playing ? Icons.pause : Icons.play_arrow,
-                    size: 32,
-                  ),
-                  onPressed: player.toggle,
+            // Material You: laufend = abgerundetes Rechteck mit Pause, pausiert = runder Play-Knopf
+            trailing: InkWell(
+              borderRadius: BorderRadius.circular(player.playing ? 12 : 22),
+              onTap: player.toggle,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeInOut,
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: player.playing
+                      ? Theme.of(c).colorScheme.secondaryContainer
+                      : Theme.of(c).colorScheme.primary,
+                  borderRadius: BorderRadius.circular(player.playing ? 12 : 22),
                 ),
-                skipButton(player, forward: true),
-              ],
+                child: Icon(
+                  player.playing ? Icons.pause : Icons.play_arrow,
+                  size: 24,
+                  color: player.playing
+                      ? Theme.of(c).colorScheme.onSecondaryContainer
+                      : Theme.of(c).colorScheme.onPrimary,
+                ),
+              ),
             ),
           ),
         ],
