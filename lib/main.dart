@@ -8,10 +8,12 @@ export 'backend/import_export.dart';
 export 'backend/podcast_service.dart';
 
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart' as mk;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/legacy.dart';
+
 import 'frontend/shell.dart';
 import 'frontend/theme.dart';
 
@@ -28,8 +30,8 @@ Future<void> main() async {
     try {
       await windowManager.ensureInitialized();
       const options = WindowOptions(
-        size: Size(1100, 780),
-        minimumSize: Size(400, 620),
+        size: Size(1240, 820),
+        minimumSize: Size(680, 640),
         center: true,
         title: 'LumaCast',
       );
@@ -41,4 +43,3 @@ Future<void> main() async {
   }
   runApp(const App());
 }
-

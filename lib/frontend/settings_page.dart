@@ -59,56 +59,43 @@ class SettingsPage extends StatelessWidget {
     required void Function(int) onValue,
     required void Function(int) onEnd,
   }) => Padding(
-    padding: const EdgeInsets.only(top: 10),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    padding: const EdgeInsets.only(top: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _iconCircle(c, icon),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(width: 10),
-                  Chip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text(
-                      seconds < 60 ? '$seconds Sek.' : '${seconds ~/ 60} Min.',
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                  ),
-                ],
+        Row(
+          children: [
+            _iconCircle(c, icon),
+            const SizedBox(width: 12),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(width: 10),
+            Chip(
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+              side: BorderSide.none,
+              label: Text(
+                seconds < 60 ? '$seconds Sek.' : '${seconds ~/ 60} Min.',
+                style: const TextStyle(fontSize: 11),
               ),
-              Slider(
-                value: secondsToSkipIndex(seconds).toDouble(),
-                min: 0,
-                max: 15,
-                divisions: 15,
-                label: skipLabel(seconds),
-                onChanged: (v) => onValue(skipIndexToSeconds(v.round())),
-                onChangeEnd: (v) => onEnd(skipIndexToSeconds(v.round())),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Text(
-                    '5s',
-                    style: TextStyle(fontSize: 11, color: Colors.grey),
-                  ),
-                  Text(
-                    '5 Min.',
-                    style: TextStyle(fontSize: 11, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
+        ),
+        Slider(
+          value: secondsToSkipIndex(seconds).toDouble(),
+          min: 0,
+          max: 15,
+          divisions: 15,
+          label: skipLabel(seconds),
+          onChanged: (v) => onValue(skipIndexToSeconds(v.round())),
+          onChangeEnd: (v) => onEnd(skipIndexToSeconds(v.round())),
+        ),
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('5s', style: TextStyle(fontSize: 11, color: Colors.grey)),
+            Text('5 Min.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+          ],
         ),
       ],
     ),
@@ -123,17 +110,19 @@ class SettingsPage extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _section(c, 'Darstellung', [
-            Row(
-              children: [
-                _iconCircle(c, Icons.palette_outlined),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Design-Modus',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                SegmentedButton<ThemeMode>(
+            LayoutBuilder(
+              builder: (c, cons) {
+                final label = Row(
+                  children: [
+                    _iconCircle(c, Icons.palette_outlined),
+                    const SizedBox(width: 12),
+                    const Text(
+                      'Design-Modus',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                );
+                final segmented = SegmentedButton<ThemeMode>(
                   showSelectedIcon: false,
                   style: const ButtonStyle(
                     visualDensity: VisualDensity.compact,
@@ -157,8 +146,24 @@ class SettingsPage extends StatelessWidget {
                   ],
                   selected: {themeModeNotifier.value},
                   onSelectionChanged: (s) => saveThemeMode(s.first),
-                ),
-              ],
+                );
+                return cons.maxWidth < 560
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          label,
+                          const SizedBox(height: 12),
+                          segmented,
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: label),
+                          const SizedBox(width: 12),
+                          segmented,
+                        ],
+                      );
+              },
             ),
           ]),
           _section(c, 'Wiedergabe', [
