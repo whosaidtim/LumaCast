@@ -559,7 +559,7 @@ class MiniPlayer extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
             leading: art(player.cur!.image, 56),
             title: Text(player.cur!.title, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             subtitle: Text(
