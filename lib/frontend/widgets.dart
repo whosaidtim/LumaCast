@@ -558,16 +558,10 @@ class MiniPlayer extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
-            child: ChapterSeekBar(player, compact: true),
-          ),
           ListTile(
-            dense: true,
-            visualDensity: VisualDensity.compact,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            leading: art(player.cur!.image, 48),
-            title: Text(player.cur!.title, maxLines: 1),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            leading: art(player.cur!.image, 56),
+            title: Text(player.cur!.title, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             subtitle: Text(
               player.currentChapter != null
                   ? 'Kapitel: ${player.currentChapter!.title}'
@@ -582,8 +576,8 @@ class MiniPlayer extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeInOut,
-                width: 56,
-                height: 52,
+                width: 60,
+                height: 56,
                 decoration: BoxDecoration(
                   color: player.playing
                       ? Theme.of(c).colorScheme.secondaryContainer
