@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/services.dart';
 
 import '../backend/import_export.dart';
 import '../backend/player.dart';
@@ -321,10 +322,28 @@ class SettingsPage extends StatelessWidget {
           _section(c, 'Über', [
             InkWell(
               borderRadius: BorderRadius.circular(16),
-              onTap: () => launchUrl(
-                Uri.parse('https://github.com/whosaidtim/LumaCast'),
-                mode: LaunchMode.externalApplication,
-              ),
+              onTap: () async {
+                const url = 'https://github.com/whosaidtim/LumaCast';
+                bool ok = false;
+                try {
+                  ok = await launchUrl(
+                    Uri.parse(url),
+                    mode: LaunchMode.externalApplication,
+                  );
+                } catch (_) {
+                  ok = false;
+                }
+                if (!ok && c.mounted) {
+                  await Clipboard.setData(const ClipboardData(text: url));
+                  ScaffoldMessenger.of(c).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Link in Zwischenablage kopiert: github.com/whosaidtim/LumaCast',
+                      ),
+                    ),
+                  );
+                }
+              },
               child: Row(
                 children: [
                   ClipRRect(
@@ -344,11 +363,14 @@ class SettingsPage extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Text(
-                              'LumaCast',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                            const Expanded(
+                              child: Text(
+                                'LumaCast',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
