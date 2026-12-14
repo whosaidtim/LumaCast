@@ -27,9 +27,7 @@ class _Explore extends State<Explore> {
   Future<void> go() async {
     setState(() => busy = true);
     try {
-      res = await searchPodcasts(
-        ctl.text.trim().isEmpty ? 'Tagesschau' : ctl.text,
-      );
+      res = await searchAll(ctl.text.trim().isEmpty ? 'Tagesschau' : ctl.text);
       err = null;
     } catch (e) {
       err = '$e';
@@ -49,10 +47,21 @@ class _Explore extends State<Explore> {
     'Technik',
     'Wirtschaft',
     'Wissenschaft',
-    'Automobil',
+    'Auto & Mobilität',
     'Comedy',
     'Kunst',
   ];
+
+  // Anzeige-Begriff -> Suchbegriff (manche Kategorien finden unter ihrem Label kaum etwas)
+  static const categoryQueries = {
+    'Nachrichten': 'Nachrichten',
+    'Technik': 'Technologie',
+    'Wirtschaft': 'Wirtschaft',
+    'Wissenschaft': 'Wissenschaft',
+    'Auto & Mobilität': 'Automobil Mobilität',
+    'Comedy': 'Comedy',
+    'Kunst': 'Kultur',
+  };
 
   @override
   Widget build(BuildContext c) => Column(
@@ -97,7 +106,7 @@ class _Explore extends State<Explore> {
                   onSelected: (sel) {
                     if (sel) {
                       setState(() => selectedCategory = cat);
-                      ctl.text = cat;
+                      ctl.text = categoryQueries[cat] ?? cat;
                       go();
                     } else {
                       // Erneuter Klick: Filter aufheben (Suche leeren, nur Trending zeigen)
