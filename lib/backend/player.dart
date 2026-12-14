@@ -1,9 +1,13 @@
 // Wiedergabe-Engine (media_kit): Playlist, Fortschritt, Kapitel, Sleep-Timer, Stille überspringen.
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart' as mk;
+
 import 'models.dart';
 import 'podcast_service.dart';
+import 'cast_service.dart';
+
 class Player extends ChangeNotifier {
   final mk.Player ap = mk.Player();
   Episode? cur;
@@ -60,7 +64,8 @@ class Player extends ChangeNotifier {
         onProgress?.call(cur!, d, dur);
     });
     ap.stream.duration.listen((d) {
-      if (d > Duration.zero) dur = d; // 0 beim (Neu-)Laden ignorieren, sonst geht die Dauer verloren
+      if (d > Duration.zero)
+        dur = d; // 0 beim (Neu-)Laden ignorieren, sonst geht die Dauer verloren
       notifyListeners();
     });
     ap.stream.playing.listen((s) {
@@ -76,6 +81,7 @@ class Player extends ChangeNotifier {
   bool skipSilence = false;
   void Function(bool)? onSkipSilenceChanged;
   int skipBackSec = 10;
+  CastService? cast;
   int skipFwdSec = 30;
   double? _silenceStart;
   Future<void> setSkipSilence(bool v) async {
@@ -116,6 +122,12 @@ class Player extends ChangeNotifier {
     });
     onPlay?.call(e);
     final targetSec = startAt?.inSeconds ?? resumeAtSec?.call(e) ?? 0;
+    if (cast != null && cast!.isConnected) {
+      cast!.load(e, startAt: targetSec.toDouble());
+      playing = true;
+      notifyListeners();
+      return;
+    }
     await ap.setRate(speed);
     await ap.open(
       mk.Media(
@@ -129,6 +141,16 @@ class Player extends ChangeNotifier {
   }
 
   Future<void> toggle() async {
+    if (cast != null && cast!.isConnected) {
+      if (playing) {
+        cast!.pause();
+      } else {
+        cast!.play();
+      }
+      playing = !playing;
+      notifyListeners();
+      return;
+    }
     if (playing) {
       await ap.pause();
     } else if (cur != null) {
@@ -136,7 +158,16 @@ class Player extends ChangeNotifier {
     }
   }
 
-  Future<void> seek(Duration d) => ap.seek(d);
+  Future<void> seek(Duration d) async {
+    if (cast != null && cast!.isConnected) {
+      cast!.seek(d);
+      pos = d;
+      notifyListeners();
+      return;
+    }
+    await ap.seek(d);
+  }
+
   Future<void> setSpeed(double s) async {
     speed = s;
     await ap.setRate(s);
@@ -150,4 +181,3 @@ class Player extends ChangeNotifier {
 
   void touch() => notifyListeners();
 }
-

@@ -15,6 +15,8 @@ import 'explore_page.dart';
 import 'activity_page.dart';
 import 'settings_page.dart';
 import 'player_page.dart';
+import 'cast_sheet.dart';
+import '../backend/cast_service.dart';
 import 'widgets.dart';
 
 class App extends StatelessWidget {
@@ -80,42 +82,6 @@ Row lumaWordmark(BuildContext c) => Row(
 
 // Skeleton-Ladezustand statt Spinner (pulsierende Platzhalter)
 
-void showCastSheet(BuildContext c) {
-  showModalBottomSheet(
-    context: c,
-    builder: (c) => Padding(
-      padding: const EdgeInsets.all(24),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(Icons.cast),
-                SizedBox(width: 12),
-                Text(
-                  'Google Cast',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Es wurden keine Cast-Geräte gefunden.\n\nDas Cast-Symbol ist wie im Original vorhanden; die eigentliche Cast-Übertragung (Chromecast/Android-TV) wird auf dieser Plattform noch nicht unterstützt und folgt als separates Update.',
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => Navigator.pop(c),
-              child: const Text('Schließen'),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 class Shell extends StatefulWidget {
   const Shell({super.key});
   @override
@@ -126,10 +92,12 @@ class _Shell extends State<Shell> {
   int i = 0;
   final store = Store();
   final player = Player();
+  final castService = CastService();
   static const titles = ['LumaCast', 'Entdecken', 'Aktivität'];
   @override
   void initState() {
     super.initState();
+    player.cast = castService;
     player.onPlay = (e) => store.addHistory(e);
     player.onProgress = (e, pos, dur) => store.saveProgress(e, pos, dur);
     player.resumeAtSec = (e) => store.resumeSecFor(e);
@@ -191,10 +159,15 @@ class _Shell extends State<Shell> {
         return Scaffold(
           appBar: AppBar(
             centerTitle: true,
-            leading: IconButton(
-              icon: const Icon(Icons.cast),
-              tooltip: 'Google Cast',
-              onPressed: () => showCastSheet(c),
+            leading: AnimatedBuilder(
+              animation: castService,
+              builder: (c, _) => IconButton(
+                icon: Icon(
+                  castService.isConnected ? Icons.cast_connected : Icons.cast,
+                ),
+                tooltip: 'Google Cast',
+                onPressed: () => showCastSheet(c, castService, player),
+              ),
             ),
             title: lumaWordmark(c),
             actions: [
