@@ -44,6 +44,17 @@ class _Explore extends State<Explore> {
   }
 
   @override
+  static const categories = [
+    'Nachrichten',
+    'Technik',
+    'Wirtschaft',
+    'Wissenschaft',
+    'Automobil',
+    'Comedy',
+    'Kunst',
+  ];
+
+  @override
   Widget build(BuildContext c) => Column(
     children: [
       Padding(
@@ -77,14 +88,7 @@ class _Explore extends State<Explore> {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           children: [
-            for (final cat in [
-              'Für dich',
-              'Nachrichten',
-              'Wirtschaft',
-              'Kunst',
-              'Comedy',
-              'Wissenschaft',
-            ])
+            for (final cat in categories)
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
@@ -93,7 +97,7 @@ class _Explore extends State<Explore> {
                   onSelected: (sel) {
                     if (sel) {
                       setState(() => selectedCategory = cat);
-                      ctl.text = cat == 'Für dich' ? 'Tagesschau' : cat;
+                      ctl.text = cat;
                       go();
                     } else {
                       // Erneuter Klick: Filter aufheben (Suche leeren, nur Trending zeigen)
