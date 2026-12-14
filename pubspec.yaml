@@ -48,6 +48,7 @@ dependencies:
   google_fonts: ^9.0.0
   window_manager: ^0.7.2
   cast: ^2.1.0
+  bonsoir: ^5.1.0
 
 dev_dependencies:
   flutter_test:

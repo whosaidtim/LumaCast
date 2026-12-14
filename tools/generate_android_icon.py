@@ -72,13 +72,13 @@ for name, size in DENSITIES.items():
         roots.append((ASSETS, False))  # in assets/icons/ nur die schärfste Stufe, flach ohne Unterordner
     for d, _sub in roots:
         d.mkdir(parents=True, exist_ok=True)
-        fg = fit_into(canvas(size, (0,0,0,0)), logo, 0.66)
+        fg = fit_into(canvas(size, (0,0,0,0)), logo, 0.60)
         fg.save(d / 'ic_launcher_foreground.png')
         bg = canvas(size, BG + (255,)); bg.save(d / 'ic_launcher_background.png')
         mono_src = Image.new('RGBA', logo.size, (255,255,255,0)); mono_src.putalpha(logo.split()[3])
-        mono = fit_into(canvas(size, (0,0,0,0)), mono_src, 0.66)
+        mono = fit_into(canvas(size, (0,0,0,0)), mono_src, 0.60)
         mono.save(d / 'ic_launcher_monochrome.png')
-        legacy = fit_into(canvas(size, BG + (255,)), logo, 0.82)
+        legacy = fit_into(canvas(size, BG + (255,)), logo, 0.60)
         legacy.convert('RGB').save(d / 'ic_launcher.png')
         legacy.convert('RGB').save(d / 'ic_launcher_round.png')
     print(name, size, 'ok')
