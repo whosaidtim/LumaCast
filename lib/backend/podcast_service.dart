@@ -139,7 +139,7 @@ Future<List<Podcast>> fetchTrendingFresh() async {
           e['title'] ?? '',
           e['author'] ?? '',
           e['url'] ?? '',
-          e['scaled_logo_url'] ?? e['logo_url'] ?? '',
+          e['logo_url'] ?? e['scaled_logo_url'] ?? '',
           '',
         ),
       )
@@ -199,7 +199,7 @@ Future<List<Podcast>> _gpodderTop() async {
           e['title'] ?? '',
           e['author'] ?? '',
           e['url'] ?? '',
-          e['scaled_logo_url'] ?? e['logo_url'] ?? '',
+          e['logo_url'] ?? e['scaled_logo_url'] ?? '',
           '',
         ),
       )
