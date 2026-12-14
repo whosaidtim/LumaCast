@@ -1,5 +1,6 @@
 // Startseite: Weiter hören + neueste Episoden der Abos.
 import 'package:flutter/material.dart';
+
 import '../backend/models.dart';
 import '../backend/podcast_service.dart';
 import '../backend/player.dart';
@@ -7,6 +8,7 @@ import '../backend/store.dart';
 import '../backend/import_export.dart';
 import 'widgets.dart';
 import 'episode_detail.dart';
+
 class Home extends StatefulWidget {
   final Store store;
   final Player player;
@@ -132,7 +134,10 @@ class _Home extends State<Home> {
                 itemBuilder: (c, idx) {
                   final pr = widget.store.continueListening[idx];
                   final rssDur = pr.episode.duration.isNotEmpty
-                      ? pr.episode.duration.split(':').map(int.tryParse).fold<int>(0, (a, v) => a * 60 + (v ?? 0))
+                      ? pr.episode.duration
+                            .split(':')
+                            .map(int.tryParse)
+                            .fold<int>(0, (a, v) => a * 60 + (v ?? 0))
                       : 0;
                   final totalSec = pr.durSec > 0 ? pr.durSec : rssDur;
                   final left = totalSec - pr.posSec;
@@ -187,20 +192,51 @@ class _Home extends State<Home> {
                                 ],
                               ),
                               const Spacer(),
-                              LinearProgressIndicator(
-                                value: pr.durSec > 0
-                                    ? pr.posSec / pr.durSec
-                                    : 0,
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                left > 0 ? 'Noch ca. ${(left / 60).ceil()} Min. · weiter bei ${fmt(Duration(seconds: pr.posSec))}' : 'Weiter bei ${fmt(Duration(seconds: pr.posSec))}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Theme.of(c)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
+                              // Live-Fortschritt, wenn diese Episode gerade läuft
+                              AnimatedBuilder(
+                                animation: widget.player,
+                                builder: (c, _) {
+                                  final isCurrent =
+                                      widget.player.cur?.id == pr.episode.id;
+                                  final livePos = isCurrent
+                                      ? widget.player.pos.inSeconds
+                                      : pr.posSec;
+                                  final liveDur =
+                                      isCurrent &&
+                                          widget.player.dur.inSeconds > 0
+                                      ? widget.player.dur.inSeconds
+                                      : totalSec;
+                                  final liveLeft = liveDur - livePos;
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      LinearProgressIndicator(
+                                        value: liveDur > 0
+                                            ? (livePos / liveDur).clamp(
+                                                0.0,
+                                                1.0,
+                                              )
+                                            : 0,
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        isCurrent
+                                            ? '${widget.player.playing ? 'Wird wiedergegeben' : 'Pausiert'} – noch ${remainingLabel(Duration(seconds: liveLeft > 0 ? liveLeft : 0)).replaceAll(' verbleibend', '')}'
+                                            : (left > 0
+                                                  ? 'Noch ca. ${(left / 60).ceil()} Min. · weiter bei ${fmt(Duration(seconds: pr.posSec))}'
+                                                  : 'Weiter bei ${fmt(Duration(seconds: pr.posSec))}'),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Theme.of(c)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
                             ],
                           ),
@@ -261,4 +297,3 @@ class _Home extends State<Home> {
     );
   }
 }
-
