@@ -89,11 +89,11 @@ class Store extends ChangeNotifier {
     } else if (pos.inSeconds <= 0) {
       progress.remove(key);
     } else {
-      final fin =
-          dur.inSeconds > 0 && pos.inSeconds >= (dur.inSeconds * 0.95).round();
+      final effDur = dur.inSeconds > 0 ? dur.inSeconds : (progress[key]?.durSec ?? 0);
+      final fin = effDur > 0 && pos.inSeconds >= (effDur * 0.95).round();
       progress[key] = PlayProgress(
         pos.inSeconds,
-        dur.inSeconds,
+        effDur,
         DateTime.now().toIso8601String(),
         e,
         fin,

@@ -131,7 +131,11 @@ class _Home extends State<Home> {
                 separatorBuilder: (_, __) => const SizedBox(width: 12),
                 itemBuilder: (c, idx) {
                   final pr = widget.store.continueListening[idx];
-                  final left = pr.durSec - pr.posSec;
+                  final rssDur = pr.episode.duration.isNotEmpty
+                      ? pr.episode.duration.split(':').map(int.tryParse).fold<int>(0, (a, v) => a * 60 + (v ?? 0))
+                      : 0;
+                  final totalSec = pr.durSec > 0 ? pr.durSec : rssDur;
+                  final left = totalSec - pr.posSec;
                   return InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: () =>
@@ -190,7 +194,7 @@ class _Home extends State<Home> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Noch ca. ${left <= 0 ? "0" : (left / 60).ceil().toString()} Min. · weiter bei ${fmt(Duration(seconds: pr.posSec))}',
+                                left > 0 ? 'Noch ca. ${(left / 60).ceil()} Min. · weiter bei ${fmt(Duration(seconds: pr.posSec))}' : 'Weiter bei ${fmt(Duration(seconds: pr.posSec))}',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: Theme.of(c)

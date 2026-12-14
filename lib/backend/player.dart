@@ -60,7 +60,7 @@ class Player extends ChangeNotifier {
         onProgress?.call(cur!, d, dur);
     });
     ap.stream.duration.listen((d) {
-      dur = d;
+      if (d > Duration.zero) dur = d; // 0 beim (Neu-)Laden ignorieren, sonst geht die Dauer verloren
       notifyListeners();
     });
     ap.stream.playing.listen((s) {

@@ -577,22 +577,22 @@ class MiniPlayer extends StatelessWidget {
             onTap: onOpen,
             // Material You: laufend = abgerundetes Rechteck mit Pause, pausiert = runder Play-Knopf
             trailing: InkWell(
-              borderRadius: BorderRadius.circular(player.playing ? 12 : 22),
+              borderRadius: BorderRadius.circular(player.playing ? 14 : 26),
               onTap: player.toggle,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeInOut,
-                width: 44,
-                height: 44,
+                width: 56,
+                height: 52,
                 decoration: BoxDecoration(
                   color: player.playing
                       ? Theme.of(c).colorScheme.secondaryContainer
                       : Theme.of(c).colorScheme.primary,
-                  borderRadius: BorderRadius.circular(player.playing ? 12 : 22),
+                  borderRadius: BorderRadius.circular(player.playing ? 14 : 26),
                 ),
                 child: Icon(
                   player.playing ? Icons.pause : Icons.play_arrow,
-                  size: 24,
+                  size: 28,
                   color: player.playing
                       ? Theme.of(c).colorScheme.onSecondaryContainer
                       : Theme.of(c).colorScheme.onPrimary,
