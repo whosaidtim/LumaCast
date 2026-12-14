@@ -232,14 +232,18 @@ Widget episodeCard(
           Row(
             children: [
               if (player.cur?.id == e.id)
-                ActionChip(
-                  avatar: EqualizerIcon(playing: player.playing),
-                  label: Text(
-                    player.playing
-                        ? 'Wiedergabe läuft – ${remainingLabel(player.dur - player.pos < Duration.zero ? Duration.zero : player.dur - player.pos)}'
-                        : 'Pausiert – ${remainingLabel(player.dur - player.pos < Duration.zero ? Duration.zero : player.dur - player.pos)}',
+                Flexible(
+                  child: ActionChip(
+                    avatar: EqualizerIcon(playing: player.playing),
+                    label: Text(
+                      player.playing
+                          ? 'Wiedergabe läuft – ${remainingLabel(player.dur - player.pos < Duration.zero ? Duration.zero : player.dur - player.pos)}'
+                          : 'Pausiert – ${remainingLabel(player.dur - player.pos < Duration.zero ? Duration.zero : player.dur - player.pos)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onPressed: () => showPlayer(c, player),
                   ),
-                  onPressed: () => showPlayer(c, player),
                 )
               else
                 Chip(
