@@ -520,52 +520,34 @@ class _ChapterSeekBarState extends State<ChapterSeekBar> {
 
 Widget skipButton(Player player, {required bool forward}) {
   final sec = forward ? player.skipFwdSec : player.skipBackSec;
-  // Kleiner graublauer Kreis (wie Sleep-Timer/Info), deutlich kleiner als Play/Pause
-  return Builder(
-    builder: (ctx) {
-      final cs = Theme.of(ctx).colorScheme;
-      return Tooltip(
-        message: forward ? '$sec Sekunden vor' : '$sec Sekunden zurück',
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: () =>
-              player.seek(player.pos + Duration(seconds: forward ? sec : -sec)),
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: cs.secondaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Transform(
-                  alignment: Alignment.center,
-                  transform: Matrix4.identity()
-                    ..scale(forward ? -1.0 : 1.0, 1.0, 1.0),
-                  child: Icon(
-                    Icons.replay,
-                    size: 22,
-                    color: cs.onSecondaryContainer,
-                  ),
-                ),
-                Text(
-                  '${sec}s',
-                  style: TextStyle(
-                    fontSize: 9,
-                    height: 0.9,
-                    color: cs.onSecondaryContainer,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+  // Material-3-Komponente: filled tonaler IconButton (Kreis), Icon + Dauer als Inhalt
+  return IconButton.filledTonal(
+    tooltip: forward ? '$sec Sekunden vor' : '$sec Sekunden zurück',
+    style: IconButton.styleFrom(
+      fixedSize: const Size(48, 48),
+      padding: EdgeInsets.zero,
+    ),
+    onPressed: () =>
+        player.seek(player.pos + Duration(seconds: forward ? sec : -sec)),
+    icon: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()..scale(forward ? -1.0 : 1.0, 1.0, 1.0),
+          child: const Icon(Icons.replay, size: 20),
+        ),
+        Text(
+          '${sec}s',
+          style: const TextStyle(
+            fontSize: 8.5,
+            height: 0.9,
+            fontWeight: FontWeight.w600,
           ),
         ),
-      );
-    },
+      ],
+    ),
   );
 }
 

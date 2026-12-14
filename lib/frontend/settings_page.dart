@@ -90,6 +90,7 @@ class SettingsPage extends StatelessWidget {
                 min: 0,
                 max: 15,
                 divisions: 15,
+                label: skipLabel(seconds),
                 onChanged: (v) => onValue(skipIndexToSeconds(v.round())),
                 onChangeEnd: (v) => onEnd(skipIndexToSeconds(v.round())),
               ),
