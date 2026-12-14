@@ -24,10 +24,45 @@ class _Explore extends State<Explore> {
   bool busy = false;
   String? err;
   String? selectedCategory;
+  String sortMode = 'Beliebtheit';
+  List<Podcast> get sortedRes {
+    final list = List<Podcast>.from(res);
+    switch (sortMode) {
+      case 'A-Z':
+        list.sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        );
+      case 'Z-A':
+        list.sort(
+          (a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()),
+        );
+      case 'Neu \u2192 Alt':
+        list.sort((a, b) {
+          final da = parsePubDate(a.released), db = parsePubDate(b.released);
+          if (da == null && db == null) return 0;
+          if (da == null) return 1;
+          if (db == null) return -1;
+          return db.compareTo(da);
+        });
+      case 'Alt \u2192 Neu':
+        list.sort((a, b) {
+          final da = parsePubDate(a.released), db = parsePubDate(b.released);
+          if (da == null && db == null) return 0;
+          if (da == null) return 1;
+          if (db == null) return -1;
+          return da.compareTo(db);
+        });
+    }
+    return list; // 'Beliebtheit' = unveraenderte Reihenfolge der Quellen
+  }
+
   Future<void> go() async {
     setState(() => busy = true);
     try {
-      res = await searchAll(ctl.text.trim().isEmpty ? 'Tagesschau' : ctl.text);
+      res = await searchAll(
+        categoryQueries[ctl.text.trim()] ??
+            (ctl.text.trim().isEmpty ? 'Tagesschau' : ctl.text.trim()),
+      );
       err = null;
     } catch (e) {
       err = '$e';
@@ -106,7 +141,7 @@ class _Explore extends State<Explore> {
                   onSelected: (sel) {
                     if (sel) {
                       setState(() => selectedCategory = cat);
-                      ctl.text = categoryQueries[cat] ?? cat;
+                      ctl.text = cat; // Suchfeld zeigt exakt das Label, Übersetzung erst in go()
                       go();
                     } else {
                       // Erneuter Klick: Filter aufheben (Suche leeren, nur Trending zeigen)
@@ -234,7 +269,7 @@ class _Explore extends State<Explore> {
                 padding: const EdgeInsets.all(24),
                 child: Center(child: Text(err!)),
               ),
-            if (res.isNotEmpty)
+            if (res.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Align(
@@ -248,7 +283,33 @@ class _Explore extends State<Explore> {
                   ),
                 ),
               ),
-            ...res.map(
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: [
+                    for (final mode in [
+                      'Beliebtheit',
+                      'A-Z',
+                      'Z-A',
+                      'Neu \u2192 Alt',
+                      'Alt \u2192 Neu',
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(mode),
+                          selected: sortMode == mode,
+                          onSelected: (_) => setState(() => sortMode = mode),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
+            ...sortedRes.map(
               (p) => ListTile(
                 leading: art(p.image, 56),
                 title: Text(p.title),

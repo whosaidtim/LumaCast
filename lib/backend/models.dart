@@ -1,13 +1,14 @@
 // Datenmodelle (Podcast, Episode, Kapitel) + Format-Hilfen.
 class Podcast {
-  final String title, artist, feedUrl, image, genre;
-  Podcast(this.title, this.artist, this.feedUrl, this.image, this.genre);
+  final String title, artist, feedUrl, image, genre, released;
+  Podcast(this.title, this.artist, this.feedUrl, this.image, this.genre, [this.released = '']);
   Map<String, Object?> toJson() => {
     'title': title,
     'artist': artist,
     'feedUrl': feedUrl,
     'image': image,
     'genre': genre,
+    'released': released,
   };
   factory Podcast.fromJson(Map<String, dynamic> j) => Podcast(
     j['title'] ?? '',
@@ -15,6 +16,7 @@ class Podcast {
     j['feedUrl'] ?? '',
     j['image'] ?? '',
     j['genre'] ?? '',
+    j['released'] ?? '',
   );
 }
 

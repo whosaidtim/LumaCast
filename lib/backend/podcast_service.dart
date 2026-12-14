@@ -38,6 +38,7 @@ Future<List<Podcast>> searchPodcasts(String q) async {
                 e['feedUrl'] ?? '',
                 e['artworkUrl600'] ?? e['artworkUrl100'] ?? '',
                 e['primaryGenreName'] ?? '',
+                e['releaseDate'] ?? '',
               ),
             )
             .where((p) => p.feedUrl.isNotEmpty)
