@@ -42,7 +42,7 @@ void showPlayer(BuildContext c, Player p) {
               const SizedBox(height: 20),
               Text(
                 p.cur!.title,
-                textAlign: TextAlign.left,
+                textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
