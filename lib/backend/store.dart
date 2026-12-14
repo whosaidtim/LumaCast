@@ -1,9 +1,12 @@
 // Zustand: Abos, Verlauf, Fortschritt (Weiter hören), Einstellungen (Thema/Skip-Dauern).
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'models.dart';
 import 'podcast_service.dart';
+
 class PlayProgress {
   final int posSec, durSec;
   final String updatedAt;
@@ -72,6 +75,8 @@ class Store extends ChangeNotifier {
 
   Future<void> saveProgress(Episode e, Duration pos, Duration dur) async {
     final key = e.id;
+    final _wasNew = !progress.containsKey(key);
+    final _wasFinished = progress[key]?.finished;
     if (pos.inSeconds <= 0 && dur.inSeconds > 0) {
       // Episode zu Ende gehoert: als abgespielt markieren (Haken), nicht loeschen
       progress[key] = PlayProgress(
@@ -108,7 +113,8 @@ class Store extends ChangeNotifier {
         ),
       ),
     );
-    notifyListeners();
+    // UI nur bei neuem Eintrag oder geaendertem Fertig-Status aktualisieren (spart Rebuilds alle 5s)
+    if (_wasNew || _wasFinished != progress[key]?.finished) notifyListeners();
   }
 
   bool isFinished(Episode e) => progress[e.id]?.isFinished ?? false;
@@ -178,11 +184,11 @@ class Store extends ChangeNotifier {
   }
 }
 
-
-int skipIndexToSeconds(int idx) => idx <= 11 ? 5 + idx * 5 : 60 + (idx - 11) * 60;
+int skipIndexToSeconds(int idx) =>
+    idx <= 11 ? 5 + idx * 5 : 60 + (idx - 11) * 60;
 int secondsToSkipIndex(int sec) {
   if (sec <= 60) return ((sec - 5) / 5).round().clamp(0, 11);
   return (11 + ((sec - 60) / 60).round()).clamp(0, 15);
 }
-String skipLabel(int sec) => sec < 60 ? '${sec}s' : '${sec ~/ 60} Min.';
 
+String skipLabel(int sec) => sec < 60 ? '${sec}s' : '${sec ~/ 60} Min.';

@@ -1,11 +1,14 @@
 // App-Rahmen: Kopfzeile (Cast, Wortmarke, Einstellungen), Navigation (Bar/Rail), Material-You-Theme.
 import 'package:flutter/material.dart';
+
 import '../backend/models.dart';
 import '../backend/podcast_service.dart';
 import '../backend/player.dart';
 import '../backend/store.dart';
 import '../backend/import_export.dart';
+
 import 'package:google_fonts/google_fonts.dart';
+
 import 'theme.dart';
 import 'home_page.dart';
 import 'explore_page.dart';
@@ -13,6 +16,7 @@ import 'activity_page.dart';
 import 'settings_page.dart';
 import 'player_page.dart';
 import 'widgets.dart';
+
 class App extends StatelessWidget {
   const App({super.key});
   @override
@@ -49,23 +53,30 @@ class App extends StatelessWidget {
   );
 }
 
-
 Row lumaWordmark(BuildContext c) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Image.asset('assets/icons/ic_launcher_foreground.png', height: 30, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.headphones, size: 28)),
-        const SizedBox(width: 9),
-        Flexible(
-          child: Text(
-            'LumaCast',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600, color: Theme.of(c).colorScheme.onSurface),
-          ),
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Image.asset(
+      'assets/icons/ic_launcher_foreground.png',
+      height: 30,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => const Icon(Icons.headphones, size: 28),
+    ),
+    const SizedBox(width: 9),
+    Flexible(
+      child: Text(
+        'LumaCast',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.poppins(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: Theme.of(c).colorScheme.onSurface,
         ),
-      ],
-    );
-
+      ),
+    ),
+  ],
+);
 
 // Skeleton-Ladezustand statt Spinner (pulsierende Platzhalter)
 
@@ -105,7 +116,6 @@ void showCastSheet(BuildContext c) {
   );
 }
 
-
 class Shell extends StatefulWidget {
   const Shell({super.key});
   @override
@@ -136,7 +146,8 @@ class _Shell extends State<Shell> {
 
   @override
   Widget build(BuildContext c) => AnimatedBuilder(
-    animation: Listenable.merge([store, player]),
+    animation:
+        store, // Player-Ticks bauen NICHT die ganze Seite neu (Performance)
     builder: (c, _) => LayoutBuilder(
       builder: (c, cons) {
         final wide =
@@ -152,8 +163,12 @@ class _Shell extends State<Shell> {
             Expanded(
               child: IndexedStack(index: i, children: pages),
             ),
-            if (player.cur != null)
-              MiniPlayer(player, onOpen: () => showPlayer(c, player)),
+            AnimatedBuilder(
+              animation: player,
+              builder: (c, _) => player.cur != null
+                  ? MiniPlayer(player, onOpen: () => showPlayer(c, player))
+                  : const SizedBox.shrink(),
+            ),
           ],
         );
         final dests = const [
@@ -243,4 +258,3 @@ class _Shell extends State<Shell> {
     ),
   );
 }
-

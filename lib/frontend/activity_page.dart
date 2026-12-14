@@ -1,5 +1,6 @@
 // Aktivität: Warteschlange, Verlauf und Abos als Tabs.
 import 'package:flutter/material.dart';
+
 import '../backend/models.dart';
 import '../backend/podcast_service.dart';
 import '../backend/player.dart';
@@ -7,6 +8,7 @@ import '../backend/store.dart';
 import '../backend/import_export.dart';
 import 'widgets.dart';
 import 'episode_detail.dart';
+
 class ActivityPage extends StatelessWidget {
   final Store store;
   final Player player;
@@ -111,8 +113,24 @@ class QueueList extends StatelessWidget {
     animation: player,
     builder: (c, _) => player.queue.isEmpty
         ? const Center(
-            child: Text(
-              'Warteschlange ist leer\nTippe auf die Playlist-Schaltfläche bei einer Episode, um sie hinzuzufügen.',
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Warteschlange ist leer',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Tippe auf die Playlist-Schaltfläche bei einer Episode, um sie hinzuzufügen.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ],
+              ),
             ),
           )
         : ReorderableListView.builder(
@@ -145,4 +163,3 @@ class QueueList extends StatelessWidget {
           ),
   );
 }
-

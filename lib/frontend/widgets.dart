@@ -1,5 +1,6 @@
 // Wiederverwendbare UI-Bausteine: Cover, Episode-Karten, Seekbar, MiniPlayer, Skeletons.
 import 'package:flutter/material.dart';
+
 import '../backend/models.dart';
 import '../backend/podcast_service.dart';
 import '../backend/player.dart';
@@ -7,6 +8,7 @@ import '../backend/store.dart';
 import '../backend/import_export.dart';
 import 'episode_detail.dart';
 import 'player_page.dart';
+
 class SkeletonBox extends StatefulWidget {
   final double w, h;
   const SkeletonBox(this.w, this.h, {super.key});
@@ -14,29 +16,82 @@ class SkeletonBox extends StatefulWidget {
   State<SkeletonBox> createState() => _SkeletonBoxState();
 }
 
-class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+class _SkeletonBoxState extends State<SkeletonBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat(reverse: true);
   @override
-  void dispose() { _c.dispose(); super.dispose(); }
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext c) => AnimatedBuilder(
-        animation: _c,
-        builder: (c, _) => Opacity(opacity: 0.45 + 0.35 * _c.value, child: Container(width: widget.w, height: widget.h, decoration: BoxDecoration(color: Theme.of(c).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)))),
-      );
+    animation: _c,
+    builder: (c, _) => Opacity(
+      opacity: 0.45 + 0.35 * _c.value,
+      child: Container(
+        width: widget.w,
+        height: widget.h,
+        decoration: BoxDecoration(
+          color: Theme.of(c).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    ),
+  );
 }
 
 Widget trendingSkeleton() => ListView.separated(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: 6,
-      separatorBuilder: (_, __) => const SizedBox(width: 14),
-      itemBuilder: (_, __) => SizedBox(width: 112, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [SkeletonBox(112, 112), SizedBox(height: 8), SkeletonBox(100, 14), SizedBox(height: 6), SkeletonBox(72, 12)])),
-    );
+  scrollDirection: Axis.horizontal,
+  padding: const EdgeInsets.symmetric(horizontal: 16),
+  itemCount: 6,
+  separatorBuilder: (_, __) => const SizedBox(width: 14),
+  itemBuilder: (_, __) => SizedBox(
+    width: 112,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: const [
+        SkeletonBox(112, 112),
+        SizedBox(height: 8),
+        SkeletonBox(100, 14),
+        SizedBox(height: 6),
+        SkeletonBox(72, 12),
+      ],
+    ),
+  ),
+);
 
-Widget episodeSkeletonList() => Column(children: [
-      for (var i = 0; i < 3; i++)
-        const Padding(padding: EdgeInsets.only(bottom: 16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SkeletonBox(48, 48), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SkeletonBox(160, 14), SizedBox(height: 8), SkeletonBox(240, 13), SizedBox(height: 8), SkeletonBox(110, 12)]))])),
-    ]);
+Widget episodeSkeletonList() => Column(
+  children: [
+    for (var i = 0; i < 3; i++)
+      const Padding(
+        padding: EdgeInsets.only(bottom: 16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SkeletonBox(48, 48),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SkeletonBox(160, 14),
+                  SizedBox(height: 8),
+                  SkeletonBox(240, 13),
+                  SizedBox(height: 8),
+                  SkeletonBox(110, 12),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+  ],
+);
 
 Widget art(String url, double s, [String label = '']) => Container(
   width: s,
@@ -65,6 +120,7 @@ Widget art(String url, double s, [String label = '']) => Container(
           ),
         )
       : Image.network(
+          cacheWidth: (s * 3).clamp(32, 600).round(),
           url,
           width: s,
           height: s,
@@ -233,16 +289,19 @@ Widget episodeCard(
             children: [
               if (player.cur?.id == e.id)
                 Flexible(
-                  child: ActionChip(
-                    avatar: EqualizerIcon(playing: player.playing),
-                    label: Text(
-                      player.playing
-                          ? 'Wiedergabe läuft – ${remainingLabel(player.dur - player.pos < Duration.zero ? Duration.zero : player.dur - player.pos)}'
-                          : 'Pausiert – ${remainingLabel(player.dur - player.pos < Duration.zero ? Duration.zero : player.dur - player.pos)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  child: AnimatedBuilder(
+                    animation: player,
+                    builder: (c, _) => ActionChip(
+                      avatar: EqualizerIcon(playing: player.playing),
+                      label: Text(
+                        player.playing
+                            ? 'Wiedergabe läuft – ${remainingLabel(player.dur - player.pos < Duration.zero ? Duration.zero : player.dur - player.pos)}'
+                            : 'Pausiert – ${remainingLabel(player.dur - player.pos < Duration.zero ? Duration.zero : player.dur - player.pos)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onPressed: () => showPlayer(c, player),
                     ),
-                    onPressed: () => showPlayer(c, player),
                   ),
                 )
               else
@@ -472,7 +531,10 @@ Widget skipButton(Player player, {required bool forward}) {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(forward ? Icons.forward_30 : Icons.replay_10, size: 24),
+            Icon(
+              forward ? Icons.forward : Icons.replay,
+              size: 24,
+            ), // keine Zahl im Icon - die Dauer steht darunter
             Text('${sec}s', style: const TextStyle(fontSize: 9, height: 0.9)),
           ],
         ),
