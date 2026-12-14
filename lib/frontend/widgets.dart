@@ -521,12 +521,16 @@ Widget skipButton(Player player, {required bool forward}) {
   return Tooltip(
     message: forward ? '$sec Sekunden vor' : '$sec Sekunden zurück',
     child: InkWell(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(28),
       onTap: () =>
           player.seek(player.pos + Duration(seconds: forward ? sec : -sec)),
-      child: SizedBox(
-        width: 52,
-        height: 48,
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: const BoxDecoration(
+          color: Color(0xFFE8EAED),
+          shape: BoxShape.circle,
+        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
@@ -536,9 +540,21 @@ Widget skipButton(Player player, {required bool forward}) {
               alignment: Alignment.center,
               transform: Matrix4.identity()
                 ..scale(forward ? -1.0 : 1.0, 1.0, 1.0),
-              child: const Icon(Icons.replay, size: 24),
+              child: const Icon(
+                Icons.replay,
+                size: 24,
+                color: Color(0xFF3C4043),
+              ),
             ),
-            Text('${sec}s', style: const TextStyle(fontSize: 9, height: 0.9)),
+            Text(
+              '${sec}s',
+              style: const TextStyle(
+                fontSize: 9,
+                height: 0.9,
+                color: Color(0xFF3C4043),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -559,9 +575,16 @@ class MiniPlayer extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 4,
+            ),
             leading: art(player.cur!.image, 56),
-            title: Text(player.cur!.title, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            title: Text(
+              player.cur!.title,
+              maxLines: 1,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
             subtitle: Text(
               player.currentChapter != null
                   ? 'Kapitel: ${player.currentChapter!.title}'

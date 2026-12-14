@@ -90,16 +90,30 @@ void showPlayer(BuildContext c, Player p) {
                 children: [
                   skipButton(p, forward: false),
                   const SizedBox(width: 18),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      shape: const CircleBorder(),
-                      minimumSize: const Size(68, 68),
-                      padding: EdgeInsets.zero,
-                    ),
-                    onPressed: p.toggle,
-                    child: Icon(
-                      p.playing ? Icons.pause : Icons.play_arrow,
-                      size: 34,
+                  // Wie im Mini-Player: laufend = breites abgerundetes Rechteck, pausiert = runder Knopf
+                  InkWell(
+                    borderRadius: BorderRadius.circular(p.playing ? 18 : 32),
+                    onTap: p.toggle,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeInOut,
+                      width: p.playing ? 88 : 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: p.playing
+                            ? Theme.of(c).colorScheme.secondaryContainer
+                            : Theme.of(c).colorScheme.primary,
+                        borderRadius: BorderRadius.circular(
+                          p.playing ? 18 : 32,
+                        ),
+                      ),
+                      child: Icon(
+                        p.playing ? Icons.pause : Icons.play_arrow,
+                        size: 34,
+                        color: p.playing
+                            ? Theme.of(c).colorScheme.onSecondaryContainer
+                            : Theme.of(c).colorScheme.onPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 18),
