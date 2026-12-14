@@ -93,6 +93,9 @@ class _Shell extends State<Shell> {
   final store = Store();
   final player = Player();
   final castService = CastService();
+  final ValueNotifier<double> _scrollT = ValueNotifier<double>(
+    0,
+  ); // 0 = Bar transparent, 1 = deckend
   static const titles = ['LumaCast', 'Entdecken', 'Aktivität'];
   @override
   void initState() {
@@ -157,53 +160,77 @@ class _Shell extends State<Shell> {
           ),
         ];
         return Scaffold(
-          appBar: AppBar(
-            centerTitle: true,
-            leading: AnimatedBuilder(
-              animation: castService,
-              builder: (c, _) => IconButton(
-                icon: Icon(
-                  castService.isConnected ? Icons.cast_connected : Icons.cast,
+          appBar: PreferredSize(
+            preferredSize: const Size.fromHeight(kToolbarHeight),
+            child: ValueListenableBuilder<double>(
+              valueListenable: _scrollT,
+              builder: (c, t, _) => AppBar(
+                backgroundColor: Color.lerp(
+                  Theme.of(c).scaffoldBackgroundColor,
+                  Theme.of(c).colorScheme.surfaceContainer,
+                  t,
                 ),
-                tooltip: 'Google Cast',
-                onPressed: () => showCastSheet(c, castService, player),
-              ),
-            ),
-            title: lumaWordmark(c),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.more_vert),
-                tooltip: 'Einstellungen',
-                onPressed: () => Navigator.of(c).push(
-                  MaterialPageRoute(
-                    builder: (_) => SettingsPage(store, player),
+                scrolledUnderElevation: 0,
+                elevation: 0,
+                centerTitle: true,
+                leading: AnimatedBuilder(
+                  animation: castService,
+                  builder: (c, _) => IconButton(
+                    icon: Icon(
+                      castService.isConnected
+                          ? Icons.cast_connected
+                          : Icons.cast,
+                    ),
+                    tooltip: 'Google Cast',
+                    onPressed: () => showCastSheet(c, castService, player),
                   ),
                 ),
-              ),
-            ],
-          ),
-          body: wide
-              ? Row(
-                  children: [
-                    NavigationRail(
-                      selectedIndex: i,
-                      onDestinationSelected: go,
-                      labelType: NavigationRailLabelType.all,
-                      destinations: dests,
-                      leading: const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: Icon(
-                          Icons.headphones,
-                          size: 32,
-                          color: Color(0xFF0B57D0),
-                        ),
+                title: lumaWordmark(c),
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.more_vert),
+                    tooltip: 'Einstellungen',
+                    onPressed: () => Navigator.of(c).push(
+                      MaterialPageRoute(
+                        builder: (_) => SettingsPage(store, player),
                       ),
                     ),
-                    const VerticalDivider(width: 1),
-                    Expanded(child: body),
-                  ],
-                )
-              : body,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          body: NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.metrics.axis == Axis.vertical) {
+                final nt = (n.metrics.pixels / 56).clamp(0.0, 1.0);
+                if ((nt - _scrollT.value).abs() > 0.01) _scrollT.value = nt;
+              }
+              return false;
+            },
+            child: wide
+                ? Row(
+                    children: [
+                      NavigationRail(
+                        selectedIndex: i,
+                        onDestinationSelected: go,
+                        labelType: NavigationRailLabelType.all,
+                        destinations: dests,
+                        leading: const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Icon(
+                            Icons.headphones,
+                            size: 32,
+                            color: Color(0xFF0B57D0),
+                          ),
+                        ),
+                      ),
+                      const VerticalDivider(width: 1),
+                      Expanded(child: body),
+                    ],
+                  )
+                : body,
+          ),
           bottomNavigationBar: wide
               ? null
               : NavigationBar(
