@@ -517,48 +517,52 @@ class _ChapterSeekBarState extends State<ChapterSeekBar> {
 
 Widget skipButton(Player player, {required bool forward}) {
   final sec = forward ? player.skipFwdSec : player.skipBackSec;
-  // Eigenständiger Button (kein IconButton): Icon + Dauerlabel passen in 48px
-  return Tooltip(
-    message: forward ? '$sec Sekunden vor' : '$sec Sekunden zurück',
-    child: InkWell(
-      borderRadius: BorderRadius.circular(28),
-      onTap: () =>
-          player.seek(player.pos + Duration(seconds: forward ? sec : -sec)),
-      child: Container(
-        width: 56,
-        height: 56,
-        decoration: const BoxDecoration(
-          color: Color(0xFFE8EAED),
-          shape: BoxShape.circle,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Kreis-Pfeil: rechts = gespiegeltes Replay-Icon (gleiche Form wie links), keine Zahl im Icon
-            Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..scale(forward ? -1.0 : 1.0, 1.0, 1.0),
-              child: const Icon(
-                Icons.replay,
-                size: 24,
-                color: Color(0xFF3C4043),
-              ),
+  // Kleiner graublauer Kreis (wie Sleep-Timer/Info), deutlich kleiner als Play/Pause
+  return Builder(
+    builder: (ctx) {
+      final cs = Theme.of(ctx).colorScheme;
+      return Tooltip(
+        message: forward ? '$sec Sekunden vor' : '$sec Sekunden zurück',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () =>
+              player.seek(player.pos + Duration(seconds: forward ? sec : -sec)),
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: cs.secondaryContainer,
+              shape: BoxShape.circle,
             ),
-            Text(
-              '${sec}s',
-              style: const TextStyle(
-                fontSize: 9,
-                height: 0.9,
-                color: Color(0xFF3C4043),
-                fontWeight: FontWeight.w600,
-              ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()
+                    ..scale(forward ? -1.0 : 1.0, 1.0, 1.0),
+                  child: Icon(
+                    Icons.replay,
+                    size: 22,
+                    color: cs.onSecondaryContainer,
+                  ),
+                ),
+                Text(
+                  '${sec}s',
+                  style: TextStyle(
+                    fontSize: 9,
+                    height: 0.9,
+                    color: cs.onSecondaryContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 
