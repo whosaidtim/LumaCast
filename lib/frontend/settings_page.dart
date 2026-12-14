@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../backend/import_export.dart';
 import '../backend/player.dart';
@@ -318,59 +319,66 @@ class SettingsPage extends StatelessWidget {
             ),
           ]),
           _section(c, 'Über', [
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    'assets/icons/ic_launcher.png',
-                    width: 44,
-                    height: 44,
-                    errorBuilder: (_, __, ___) =>
-                        const Icon(Icons.headphones, size: 36),
+            InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => launchUrl(
+                Uri.parse('https://github.com/whosaidtim/LumaCast'),
+                mode: LaunchMode.externalApplication,
+              ),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      'assets/icons/ic_launcher.png',
+                      width: 44,
+                      height: 44,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.headphones, size: 36),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Text(
-                            'LumaCast',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Text(
+                              'LumaCast',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Chip(
-                            visualDensity: VisualDensity.compact,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                            side: BorderSide.none,
-                            backgroundColor: Theme.of(c)
-                                .colorScheme
-                                .surfaceContainerHighest,
-                            label: const Text(
-                              'v1.0.0',
-                              style: TextStyle(fontSize: 11),
+                            const SizedBox(width: 12),
+                            Chip(
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              side: BorderSide.none,
+                              backgroundColor: Theme.of(c)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
+                              label: const Text(
+                                'v1.0.0',
+                                style: TextStyle(fontSize: 11),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        'Ein moderner Podcast Player im Material You Design',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: Theme.of(c).colorScheme.onSurfaceVariant,
+                          ],
                         ),
-                      ),
-                    ],
+                        Text(
+                          'Ein moderner Podcast Player im Material You Design',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Theme.of(c).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ]),
         ],
