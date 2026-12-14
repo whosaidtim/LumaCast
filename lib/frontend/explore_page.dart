@@ -197,7 +197,7 @@ class _Explore extends State<Explore> {
                   // Vollbreiten-Grid: Spalten nach Fensterbreite, Umbruch in die nächste Zeile
                   return LayoutBuilder(
                     builder: (c, cons) {
-                      final count = (cons.maxWidth / 170).floor().clamp(2, 8);
+                      final count = (cons.maxWidth / 138).floor().clamp(2, 10);
                       final cellW =
                           (cons.maxWidth - 32 - 14 * (count - 1)) / count;
                       return GridView.builder(
@@ -208,7 +208,7 @@ class _Explore extends State<Explore> {
                           crossAxisCount: count,
                           crossAxisSpacing: 14,
                           mainAxisSpacing: 14,
-                          mainAxisExtent: cellW + 64,
+                          mainAxisExtent: cellW + 86,
                         ),
                         itemCount: list.length,
                         itemBuilder: (c, idx) {

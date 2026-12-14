@@ -45,22 +45,25 @@ class _SkeletonBoxState extends State<SkeletonBox>
   );
 }
 
-Widget trendingSkeleton() => ListView.separated(
-  scrollDirection: Axis.horizontal,
-  padding: const EdgeInsets.symmetric(horizontal: 16),
-  itemCount: 6,
-  separatorBuilder: (_, __) => const SizedBox(width: 14),
-  itemBuilder: (_, __) => SizedBox(
-    width: 112,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
-        SkeletonBox(112, 112),
-        SizedBox(height: 8),
-        SkeletonBox(100, 14),
-        SizedBox(height: 6),
-        SkeletonBox(72, 12),
-      ],
+Widget trendingSkeleton() => SizedBox(
+  height: 196,
+  child: ListView.separated(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    itemCount: 6,
+    separatorBuilder: (_, __) => const SizedBox(width: 14),
+    itemBuilder: (_, __) => SizedBox(
+      width: 112,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          SkeletonBox(112, 112),
+          SizedBox(height: 8),
+          SkeletonBox(100, 14),
+          SizedBox(height: 6),
+          SkeletonBox(72, 12),
+        ],
+      ),
     ),
   ),
 );
