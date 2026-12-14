@@ -1,5 +1,6 @@
 // Vollbild-Player im Original-Layout (Cover, eine Seekbar, Transport, Aktionsleiste).
 import 'package:flutter/material.dart';
+
 import '../backend/models.dart';
 import '../backend/podcast_service.dart';
 import '../backend/player.dart';
@@ -9,6 +10,7 @@ import 'widgets.dart';
 import 'episode_detail.dart';
 import 'activity_page.dart';
 import 'playback_settings.dart';
+
 void showPlayer(BuildContext c, Player p) {
   // Kapitel beim Öffnen nachladen, falls noch leer
   if (p.chapters.isEmpty && p.cur != null) {
@@ -105,66 +107,73 @@ void showPlayer(BuildContext c, Player p) {
                 ],
               ),
               const SizedBox(height: 14),
-              // Untere Aktionsleiste wie im Original: Warteschlange, Sleep-Timer, Tempo, Info, Mehr
+              // Untere Aktionsleiste: Sleep-Timer links, Tempo mittig, Info/Details rechts (Warteschlange hier entfernt)
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  IconButton(
-                    icon: const Icon(Icons.playlist_add),
-                    tooltip: 'Warteschlange',
-                    onPressed: () => showModalBottomSheet(
-                      context: c,
-                      isScrollControlled: true,
-                      builder: (_) =>
-                          SizedBox(height: 420, child: QueueList(p)),
-                    ),
-                  ),
-                  IconButton(
-                    icon: Icon(
-                      p.sleepEnd != null
-                          ? Icons.bedtime
-                          : Icons.bedtime_outlined,
-                      color: p.sleepEnd != null
-                          ? Theme.of(c).colorScheme.primary
-                          : null,
-                    ),
-                    tooltip: p.sleepEnd != null
-                        ? 'Sleep-Timer läuft – tippen zum Abbrechen'
-                        : 'Sleep-Timer',
-                    onPressed: () async {
-                      if (p.sleepEnd != null) {
-                        p.setSleepTimer(null);
-                        return;
-                      }
-                      final mins = await showDialog<int>(
-                        context: c,
-                        builder: (c) => SimpleDialog(
-                          title: const Text('Sleep-Timer'),
-                          children: [
-                            for (final m in [5, 10, 15, 30, 45, 60])
-                              SimpleDialogOption(
-                                onPressed: () => Navigator.pop(c, m),
-                                child: Text('Nach $m Minuten pausieren'),
-                              ),
-                          ],
+                  SizedBox(
+                    width: 52,
+                    child: Center(
+                      child: IconButton(
+                        icon: Icon(
+                          p.sleepEnd != null
+                              ? Icons.bedtime
+                              : Icons.bedtime_outlined,
+                          color: p.sleepEnd != null
+                              ? Theme.of(c).colorScheme.primary
+                              : null,
                         ),
-                      );
-                      if (mins != null)
-                        p.setSleepTimer(Duration(minutes: mins));
-                    },
+                        tooltip: p.sleepEnd != null
+                            ? 'Sleep-Timer läuft – tippen zum Abbrechen'
+                            : 'Sleep-Timer',
+                        onPressed: () async {
+                          if (p.sleepEnd != null) {
+                            p.setSleepTimer(null);
+                            return;
+                          }
+                          final mins = await showDialog<int>(
+                            context: c,
+                            builder: (c) => SimpleDialog(
+                              title: const Text('Sleep-Timer'),
+                              children: [
+                                for (final m in [5, 10, 15, 30, 45, 60])
+                                  SimpleDialogOption(
+                                    onPressed: () => Navigator.pop(c, m),
+                                    child: Text('Nach $m Minuten pausieren'),
+                                  ),
+                              ],
+                            ),
+                          );
+                          if (mins != null)
+                            p.setSleepTimer(Duration(minutes: mins));
+                        },
+                      ),
+                    ),
                   ),
                   // Geschwindigkeitsknopf = Wiedergabeeinstellungen (ein kombiniertes Bedienelement)
-                  TextButton(
-                    onPressed: () => showPlaybackSettingsSheet(c, p),
-                    child: Text(
-                      '${p.speed}x',
-                      style: const TextStyle(fontSize: 15),
+                  const SizedBox(width: 18),
+                  SizedBox(
+                    width: 68,
+                    child: Center(
+                      child: TextButton(
+                        onPressed: () => showPlaybackSettingsSheet(c, p),
+                        child: Text(
+                          '${p.speed}x',
+                          style: const TextStyle(fontSize: 15),
+                        ),
+                      ),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.info_outline),
-                    tooltip: 'Episoden-Details',
-                    onPressed: () => openEpisodeDetail(c, p.cur!, p),
+                  const SizedBox(width: 18),
+                  SizedBox(
+                    width: 52,
+                    child: Center(
+                      child: IconButton(
+                        icon: const Icon(Icons.info_outline),
+                        tooltip: 'Episoden-Details',
+                        onPressed: () => openEpisodeDetail(c, p.cur!, p),
+                      ),
+                    ),
                   ),
                 ],
               ),
