@@ -80,7 +80,7 @@ Future<List<Podcast>> searchPodcasts(String q) async {
   final u = Uri.parse(
     'https://itunes.apple.com/search?term=${Uri.encodeQueryComponent(q)}&media=podcast&limit=30&country=DE',
   );
-  final r = await http.get(u, headers: {'User-Agent': 'PodcastsClone/1.0'});
+  final r = await http.get(u, headers: {'User-Agent': 'PodcastsClone/1.0'}).timeout(const Duration(seconds: 8));
   if (r.statusCode != 200) throw Exception('HTTP ${r.statusCode}');
   final j = jsonDecode(r.body);
   return ((j['results'] as List)
@@ -102,98 +102,76 @@ Future<List<Podcast>> searchPodcasts(String q) async {
 // 2) GPodder.net Directory-Toplist + Tag-Verzeichnisse (gpodder.net/api/2)
 // Suche: iTunes Search API (katalogweit) + GPodder-Toplist lokal gefiltert + direkte Feed-URL
 
-Future<List<Podcast>> fetchTrending() async {
+Future<List<Podcast>> fetchTrendingFresh() async {
   try {
-    final r = await http.get(
-      Uri.parse(
-        'https://rss.applemarketingtools.com/api/v2/de/podcasts/top/50/podcasts.json',
-      ),
-      headers: {'User-Agent': 'PodcastsClone/1.0'},
-    );
+    final r = await http
+        .get(Uri.parse('https://rss.applemarketingtools.com/api/v2/de/podcasts/top/50/podcasts.json'), headers: {'User-Agent': 'PodcastsClone/1.0'})
+        .timeout(const Duration(seconds: 8));
     if (r.statusCode == 200) {
       final j = jsonDecode(r.body);
-      final results = (j['feed']['results'] as List)
-          .cast<Map<String, dynamic>>();
-      final ids = results.map((e) => e['id'].toString()).join(',');
+      final results = (j['feed']['results'] as List).cast<Map<String, dynamic>>();
+      final ids = results.map((e) => e['id'].toString()).toList();
       final feeds = <String, String>{};
-      try {
-        final lk = await http.get(
-          Uri.parse('https://itunes.apple.com/lookup?id=$ids&entity=podcast'),
-          headers: {'User-Agent': 'PodcastsClone/1.0'},
-        );
-        if (lk.statusCode == 200) {
-          for (final e in (jsonDecode(lk.body)['results'] as List)) {
-            if (e['feedUrl'] != null)
-              feeds[e['collectionId'].toString()] = e['feedUrl'];
+      // Lookup in 5 parallelen Paketen zu je 10 IDs (statt einer langen Liste)
+      final chunks = [for (var i = 0; i < ids.length; i += 10) ids.sublist(i, i + 10 > ids.length ? ids.length : i + 10)];
+      final replies = await Future.wait(chunks.map((chunk) async {
+        try {
+          final lk = await http.get(Uri.parse('https://itunes.apple.com/lookup?id=${chunk.join(',')}&entity=podcast'), headers: {'User-Agent': 'PodcastsClone/1.0'}).timeout(const Duration(seconds: 8));
+          if (lk.statusCode == 200) {
+            for (final e in (jsonDecode(lk.body)['results'] as List)) {
+              if (e['feedUrl'] != null) feeds[e['collectionId'].toString()] = e['feedUrl'];
+            }
           }
-        }
-      } catch (_) {}
-      final out = results
-          .where((e) => feeds[e['id'].toString()] != null)
-          .map(
-            (e) => Podcast(
-              e['name'] ?? '',
-              e['artistName'] ?? '',
-              feeds[e['id'].toString()]!,
-              (e['artworkUrl100'] ?? '').toString().replaceAll(
-                '/100x100bb.png',
-                '/600x600bb.png',
-              ),
-              ((e['genres'] as List?)?.isNotEmpty == true
-                  ? (e['genres'][0]['name'] ?? '')
-                  : ''),
-            ),
-          )
-          .toList();
+        } catch (_) {}
+      }));
+      final out = results.where((e) => feeds[e['id'].toString()] != null).map((e) => Podcast(e['name'] ?? '', e['artistName'] ?? '', feeds[e['id'].toString()]!, (e['artworkUrl100'] ?? '').toString().replaceAll('/100x100bb.png', '/600x600bb.png'), ((e['genres'] as List?)?.isNotEmpty == true ? (e['genres'][0]['name'] ?? '') : ''))).toList();
       if (out.isNotEmpty) return out;
     }
   } catch (_) {}
-  // Fallback: GPodder-Toplist (nach Abonnentenzahl)
-  final r = await http.get(
-    Uri.parse('https://gpodder.net/toplist/50.json'),
-    headers: {'User-Agent': 'PodcastsClone/1.0'},
-  );
+  // Fallback: GPodder-Toplist
+  final r = await http.get(Uri.parse('https://gpodder.net/toplist/50.json'), headers: {'User-Agent': 'PodcastsClone/1.0'}).timeout(const Duration(seconds: 8));
   if (r.statusCode != 200) throw Exception('Trending HTTP ${r.statusCode}');
-  return (jsonDecode(r.body) as List)
-      .map(
-        (e) => Podcast(
-          e['title'] ?? '',
-          e['author'] ?? '',
-          e['url'] ?? '',
-          e['scaled_logo_url'] ?? e['logo_url'] ?? '',
-          '',
-        ),
-      )
-      .where((x) => x.feedUrl.isNotEmpty)
-      .toList();
+  return (jsonDecode(r.body) as List).map((e) => Podcast(e['title'] ?? '', e['author'] ?? '', e['url'] ?? '', e['scaled_logo_url'] ?? e['logo_url'] ?? '', '')).where((x) => x.feedUrl.isNotEmpty).toList();
+}
+
+// Trending mit Cache: sofort aus SharedPreferences anzeigen, Netz im Hintergrund
+Future<List<Podcast>> fetchTrending() async {
+  try {
+    final sp = await SharedPreferences.getInstance();
+    final cachedJson = sp.getString('trendingCache');
+    // Netz im Hintergrund anstoßen und Cache aktualisieren
+    () async {
+      try {
+        final fresh = await fetchTrendingFresh();
+        await sp.setString('trendingCache', jsonEncode(fresh.map((e) => e.toJson()).toList()));
+        await sp.setInt('trendingCacheTs', DateTime.now().millisecondsSinceEpoch);
+      } catch (_) {}
+    }();
+    if (cachedJson != null) {
+      final items = (jsonDecode(cachedJson) as List).map((e) => Podcast.fromJson(Map<String, dynamic>.from(e))).where((x) => x.feedUrl.isNotEmpty).toList();
+      if (items.isNotEmpty) return items;
+    }
+  } catch (_) {}
+  return fetchTrendingFresh();
+}
+
+List<Podcast>? _gpodderTopCache;
+DateTime? _gpodderTopCacheAt;
+Future<List<Podcast>> _gpodderTop() async {
+  if (_gpodderTopCache != null && _gpodderTopCacheAt != null && DateTime.now().difference(_gpodderTopCacheAt!) < const Duration(minutes: 10)) {
+    return _gpodderTopCache!;
+  }
+  final r = await http.get(Uri.parse('https://gpodder.net/toplist/500.json'), headers: {'User-Agent': 'PodcastsClone/1.0'}).timeout(const Duration(seconds: 8));
+  if (r.statusCode != 200) return _gpodderTopCache ?? [];
+  _gpodderTopCache = (jsonDecode(r.body) as List).map((e) => Podcast(e['title'] ?? '', e['author'] ?? '', e['url'] ?? '', e['scaled_logo_url'] ?? e['logo_url'] ?? '', '')).where((x) => x.feedUrl.isNotEmpty).toList();
+  _gpodderTopCacheAt = DateTime.now();
+  return _gpodderTopCache!;
 }
 
 Future<List<Podcast>> searchGPodder(String q) async {
-  final r = await http.get(
-    Uri.parse('https://gpodder.net/toplist/500.json'),
-    headers: {'User-Agent': 'PodcastsClone/1.0'},
-  );
-  if (r.statusCode != 200) return [];
-  final all = (jsonDecode(r.body) as List)
-      .map(
-        (e) => Podcast(
-          e['title'] ?? '',
-          e['author'] ?? '',
-          e['url'] ?? '',
-          e['scaled_logo_url'] ?? e['logo_url'] ?? '',
-          '',
-        ),
-      )
-      .where((x) => x.feedUrl.isNotEmpty)
-      .toList();
+  final all = await _gpodderTop();
   final ql = q.toLowerCase();
-  return all
-      .where(
-        (x) =>
-            x.title.toLowerCase().contains(ql) ||
-            x.artist.toLowerCase().contains(ql),
-      )
-      .toList();
+  return all.where((x) => x.title.toLowerCase().contains(ql) || x.artist.toLowerCase().contains(ql)).toList();
 }
 
 Future<List<Podcast>> searchAll(String q) async {
@@ -222,10 +200,7 @@ Future<List<Podcast>> searchAll(String q) async {
 }
 
 Future<List<Episode>> fetchFeed(Podcast p) async {
-  final r = await http.get(
-    Uri.parse(p.feedUrl),
-    headers: {'User-Agent': 'PodcastsClone/1.0'},
-  );
+  final r = await http.get(Uri.parse(p.feedUrl), headers: {'User-Agent': 'PodcastsClone/1.0'}).timeout(const Duration(seconds: 10));;
   if (r.statusCode != 200) throw Exception('Feed HTTP ${r.statusCode}');
   final doc = XmlDocument.parse(r.body);
   final img = p.image.isNotEmpty
@@ -734,6 +709,39 @@ Row lumaWordmark(BuildContext c) => Row(
         ),
       ],
     );
+
+
+// Skeleton-Ladezustand statt Spinner (pulsierende Platzhalter)
+class SkeletonBox extends StatefulWidget {
+  final double w, h;
+  const SkeletonBox(this.w, this.h, {super.key});
+  @override
+  State<SkeletonBox> createState() => _SkeletonBoxState();
+}
+
+class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+  @override
+  void dispose() { _c.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext c) => AnimatedBuilder(
+        animation: _c,
+        builder: (c, _) => Opacity(opacity: 0.45 + 0.35 * _c.value, child: Container(width: widget.w, height: widget.h, decoration: BoxDecoration(color: Theme.of(c).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)))),
+      );
+}
+
+Widget trendingSkeleton() => ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      itemCount: 6,
+      separatorBuilder: (_, __) => const SizedBox(width: 14),
+      itemBuilder: (_, __) => SizedBox(width: 112, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [SkeletonBox(112, 112), SizedBox(height: 8), SkeletonBox(100, 14), SizedBox(height: 6), SkeletonBox(72, 12)])),
+    );
+
+Widget episodeSkeletonList() => Column(children: [
+      for (var i = 0; i < 3; i++)
+        const Padding(padding: EdgeInsets.only(bottom: 16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SkeletonBox(48, 48), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SkeletonBox(160, 14), SizedBox(height: 8), SkeletonBox(240, 13), SizedBox(height: 8), SkeletonBox(110, 12)]))])),
+    ]);
 
 Widget art(String url, double s, [String label = '']) => Container(
   width: s,
@@ -1747,11 +1755,7 @@ class _Home extends State<Home> {
             style: const TextStyle(color: Colors.white54),
           ),
           const SizedBox(height: 12),
-          if (eps == null)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
-            ),
+          if (eps == null) episodeSkeletonList(),
           if (eps != null && eps!.isEmpty)
             const Padding(
               padding: EdgeInsets.all(24),
@@ -1872,8 +1876,7 @@ class _Explore extends State<Explore> {
         child: FutureBuilder<List<Podcast>>(
           future: trendingFuture,
           builder: (c, snap) {
-            if (snap.connectionState == ConnectionState.waiting)
-              return const Center(child: CircularProgressIndicator());
+            if (snap.connectionState == ConnectionState.waiting) return trendingSkeleton();
             if (snap.hasError || !snap.hasData || snap.data!.isEmpty) {
               return Center(
                 child: TextButton.icon(
@@ -1988,10 +1991,7 @@ void openPodcast(BuildContext c, Podcast p, Player player, Store store) {
       future: fetchFeed(p),
       builder: (c, s) {
         if (s.connectionState == ConnectionState.waiting)
-          return const SizedBox(
-            height: 300,
-            child: Center(child: CircularProgressIndicator()),
-          );
+          return SizedBox(height: 300, child: Padding(padding: const EdgeInsets.all(20), child: episodeSkeletonList()));
         if (s.hasError)
           return SizedBox(
             height: 200,
