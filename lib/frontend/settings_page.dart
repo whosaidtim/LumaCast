@@ -345,21 +345,23 @@ class SettingsPage extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Chip(
+                          Chip(
                             visualDensity: VisualDensity.compact,
-                            label: Text(
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            side: BorderSide.none,
+                            backgroundColor: Theme.of(c)
+                                .colorScheme
+                                .surfaceContainerHighest,
+                            label: const Text(
                               'v1.0.0',
                               style: TextStyle(fontSize: 11),
                             ),
                           ),
                         ],
                       ),
-                      const Text(
-                        'Material-You-Rebuild für Linux, Windows & Android',
-                        style: TextStyle(fontSize: 12.5),
-                      ),
                       Text(
-                        'Inspiriert vom Original (2019) und dem Web-Snapshot vom 02.01.2024',
+                        'Ein moderner Podcast Player im Material You Design',
                         style: TextStyle(
                           fontSize: 12.5,
                           color: Theme.of(c).colorScheme.onSurfaceVariant,
