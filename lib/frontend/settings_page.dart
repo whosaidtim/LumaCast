@@ -103,6 +103,29 @@ class SettingsPage extends StatelessWidget {
     ),
   );
 
+  Future<void> _openRepo(BuildContext c) async {
+    const url = 'https://github.com/whosaidtim/LumaCast';
+    bool ok = false;
+    try {
+      ok = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok && c.mounted) {
+      await Clipboard.setData(const ClipboardData(text: url));
+      ScaffoldMessenger.of(c).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Link in Zwischenablage kopiert: github.com/whosaidtim/LumaCast',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext c) => Scaffold(
     appBar: AppBar(centerTitle: true, title: const Text('Einstellungen')),
@@ -320,33 +343,12 @@ class SettingsPage extends StatelessWidget {
             ),
           ]),
           _section(c, 'Über', [
-            InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () async {
-                const url = 'https://github.com/whosaidtim/LumaCast';
-                bool ok = false;
-                try {
-                  ok = await launchUrl(
-                    Uri.parse(url),
-                    mode: LaunchMode.externalApplication,
-                  );
-                } catch (_) {
-                  ok = false;
-                }
-                if (!ok && c.mounted) {
-                  await Clipboard.setData(const ClipboardData(text: url));
-                  ScaffoldMessenger.of(c).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Link in Zwischenablage kopiert: github.com/whosaidtim/LumaCast',
-                      ),
-                    ),
-                  );
-                }
-              },
-              child: Row(
-                children: [
-                  ClipRRect(
+            Row(
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => _openRepo(c),
+                  child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
                       'assets/icons/ic_launcher.png',
@@ -356,51 +358,51 @@ class SettingsPage extends StatelessWidget {
                           const Icon(Icons.headphones, size: 36),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                'LumaCast',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'LumaCast',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Chip(
-                              visualDensity: VisualDensity.compact,
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
-                              side: BorderSide.none,
-                              backgroundColor: Theme.of(c)
-                                  .colorScheme
-                                  .surfaceContainerHighest,
-                              label: const Text(
-                                'v1.0.0',
-                                style: TextStyle(fontSize: 11),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Text(
-                          'Ein moderner Podcast Player im Material You Design',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: Theme.of(c).colorScheme.onSurfaceVariant,
                           ),
+                          const SizedBox(width: 12),
+                          Chip(
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            side: BorderSide.none,
+                            backgroundColor: Theme.of(c)
+                                .colorScheme
+                                .surfaceContainerHighest,
+                            label: const Text(
+                              'v1.0.0',
+                              style: TextStyle(fontSize: 11),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        'Ein moderner Podcast Player im Material You Design',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: Theme.of(c).colorScheme.onSurfaceVariant,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ]),
         ],
