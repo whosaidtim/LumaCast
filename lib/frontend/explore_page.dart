@@ -21,6 +21,7 @@ class _Explore extends State<Explore> {
   List<Podcast> res = [];
   bool busy = false;
   String? err;
+  String? selectedCategory;
   Future<void> go() async {
     setState(() => busy = true);
     try {
@@ -62,6 +63,9 @@ class _Explore extends State<Explore> {
               onPressed: go,
             ),
           ),
+          onChanged: (_) {
+            if (selectedCategory != null) setState(() => selectedCategory = null);
+          },
           onSubmitted: (_) => go(),
         ),
       ),
@@ -81,11 +85,24 @@ class _Explore extends State<Explore> {
             ])
               Padding(
                 padding: const EdgeInsets.only(right: 8),
-                child: ActionChip(
+                child: FilterChip(
                   label: Text(cat),
-                  onPressed: () {
-                    ctl.text = cat == 'Für dich' ? 'Tagesschau' : cat;
-                    go();
+                  selected: selectedCategory == cat,
+                  onSelected: (sel) {
+                    if (sel) {
+                      setState(() => selectedCategory = cat);
+                      ctl.text = cat == 'Für dich' ? 'Tagesschau' : cat;
+                      go();
+                    } else {
+                      // Erneuter Klick: Filter aufheben (Suche leeren, nur Trending zeigen)
+                      setState(() {
+                        selectedCategory = null;
+                        ctl.clear();
+                        res = [];
+                        err = null;
+                        busy = false;
+                      });
+                    }
                   },
                 ),
               ),
