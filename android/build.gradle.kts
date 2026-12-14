@@ -3,6 +3,10 @@ allprojects {
         google()
         mavenCentral()
     }
+    // Keine "[options] Quellwert 8 ist veraltet"-Warnungen von Plugins (z. B. media_kit) beim Start
+    tasks.withType<JavaCompile>().configureEach {
+        options.compilerArgs.add("-Xlint:-options")
+    }
 }
 
 val newBuildDir: Directory =
