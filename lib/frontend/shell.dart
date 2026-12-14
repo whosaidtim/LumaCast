@@ -216,14 +216,6 @@ class _Shell extends State<Shell> {
                         onDestinationSelected: go,
                         labelType: NavigationRailLabelType.all,
                         destinations: dests,
-                        leading: const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Icon(
-                            Icons.headphones,
-                            size: 32,
-                            color: Color(0xFF0B57D0),
-                          ),
-                        ),
                       ),
                       const VerticalDivider(width: 1),
                       Expanded(child: body),
