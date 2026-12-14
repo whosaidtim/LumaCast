@@ -177,7 +177,7 @@ class CastService extends ChangeNotifier {
           final name = s.attributes['fn'] ?? s.attributes['md'] ?? s.name;
           found[s.name] = CastDevice(name, host, s.port);
           devices = found.values.toList();
-          statusText = '${devices.length} Gerät(e) gefunden';
+          statusText = devices.length == 1 ? '1 Gerät gefunden' : '${devices.length} Geräte gefunden';
           notifyListeners();
         }
       });
