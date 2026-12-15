@@ -34,9 +34,7 @@
 
 ## Plattformen
 
-- **Android** (inklusive Adaptive- & Monochrome-Icon-Support)
-- **Linux** (Desktop, mit App-Icon und Desktop-Datei im Bundle)
-- **Windows** (Desktop)
+Verfügbar für **Android**, **Linux** und **Windows**.
 
 ## Screenshots
 
@@ -61,6 +59,3 @@ flutter pub get
 flutter run            # z. B. Linux, Windows oder Android
 ```
 
-## Technik
-
-Der Code ist in `lib/backend/` (Modelle, Quellen wie Apple-Charts/iTunes/GPodder, Player-Engine, Store, Import/Export, Cast) und `lib/frontend/` (Seiten, Widgets, Player) getrennt. Die Wiedergabe nutzt media_kit (libmpv) — ganz ohne GStreamer-Abhängigkeit auf Linux. Details zu Architektur und Build siehe [docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md).
