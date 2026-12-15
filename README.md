@@ -5,6 +5,10 @@
   <p>Kein Algorithmus-Ballast, keine Abo-Paywalls, kein Tracking – einfach nur Podcasts.</p>
 </div>
 
+<div align="center">
+  <img src="screenshots/entdecken.png" alt="LumaCast Entdecken-Ansicht mit Beliebt & Trend" width="100%" />
+</div>
+
 ---
 
 ## Überblick
@@ -36,9 +40,9 @@
 
 ## Screenshots
 
-| Start & Weiter hören | Entdecken (Beliebt & Trend) | Verlauf |
-| :---: | :---: | :---: |
-| ![Start](screenshots/start.png) | ![Entdecken](screenshots/entdecken.png) | ![Verlauf](screenshots/aktivitaet-verlauf.png) |
+| Start & Weiter hören | Verlauf |
+| :---: | :---: |
+| ![Start](screenshots/start.png) | ![Verlauf](screenshots/aktivitaet-verlauf.png) |
 
 | Abos | Einstellungen (Material 3) |
 | :---: | :---: |
