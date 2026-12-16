@@ -17,6 +17,7 @@ import 'settings_page.dart';
 import 'player_page.dart';
 import 'cast_sheet.dart';
 import '../backend/cast_service.dart';
+import '../backend/downloads.dart';
 import 'widgets.dart';
 
 class App extends StatelessWidget {
@@ -93,6 +94,7 @@ class _Shell extends State<Shell> {
   final store = Store();
   final player = Player();
   final castService = CastService();
+  final downloads = DownloadService();
   final ValueNotifier<double> _scrollT = ValueNotifier<double>(
     0,
   ); // 0 = Bar transparent, 1 = deckend
@@ -101,6 +103,8 @@ class _Shell extends State<Shell> {
   void initState() {
     super.initState();
     player.cast = castService;
+    player.downloads = downloads;
+    downloads.init();
     player.onPlay = (e) => store.addHistory(e);
     player.onProgress = (e, pos, dur) => store.saveProgress(e, pos, dur);
     player.resumeAtSec = (e) => store.resumeSecFor(e);

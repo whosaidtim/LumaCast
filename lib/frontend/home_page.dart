@@ -46,12 +46,16 @@ class _Home extends State<Home> {
       return;
     }
     try {
-      final all = <Episode>[];
-      for (final p in widget.store.subs) {
-        try {
-          all.addAll((await fetchFeed(p)).take(5));
-        } catch (_) {}
-      }
+      final perPodcast = await Future.wait(
+        widget.store.subs.map((p) async {
+          try {
+            return (await fetchFeed(p)).take(5).toList();
+          } catch (_) {
+            return <Episode>[];
+          }
+        }),
+      );
+      final all = <Episode>[for (final l in perPodcast) ...l];
       // Über alle Abos hinweg chronologisch sortieren (neueste zuerst)
       all.sort((a, b) {
         final da = parsePubDate(a.date);

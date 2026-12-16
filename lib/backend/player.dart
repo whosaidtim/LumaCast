@@ -7,6 +7,7 @@ import 'package:media_kit/media_kit.dart' as mk;
 import 'models.dart';
 import 'podcast_service.dart';
 import 'cast_service.dart';
+import 'downloads.dart';
 
 class Player extends ChangeNotifier {
   final mk.Player ap = mk.Player();
@@ -82,6 +83,7 @@ class Player extends ChangeNotifier {
   void Function(bool)? onSkipSilenceChanged;
   int skipBackSec = 10;
   CastService? cast;
+  DownloadService? downloads;
   int skipFwdSec = 30;
   double? _silenceStart;
   Future<void> setSkipSilence(bool v) async {
@@ -129,9 +131,10 @@ class Player extends ChangeNotifier {
       return;
     }
     await ap.setRate(speed);
+    final local = downloads?.localPathFor(e.id);
     await ap.open(
       mk.Media(
-        e.url,
+        local ?? e.url,
         start: targetSec > 0 ? Duration(seconds: targetSec) : null,
       ),
       play: true,

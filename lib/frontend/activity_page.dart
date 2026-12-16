@@ -1,3 +1,5 @@
+import 'dart:io';
+
 // Aktivität: Warteschlange, Verlauf und Abos als Tabs.
 import 'package:flutter/material.dart';
 
@@ -15,7 +17,7 @@ class ActivityPage extends StatelessWidget {
   const ActivityPage(this.store, this.player, {super.key});
   @override
   Widget build(BuildContext c) => DefaultTabController(
-    length: 3,
+    length: 4,
     child: Column(
       children: [
         TabBar(
@@ -26,6 +28,7 @@ class ActivityPage extends StatelessWidget {
             Tab(text: 'Warteschlange'),
             Tab(text: 'Verlauf'),
             Tab(text: 'Abos'),
+            Tab(text: 'Downloads'),
           ],
         ),
         Expanded(
@@ -45,6 +48,7 @@ class ActivityPage extends StatelessWidget {
                           .toList(),
                     ),
               Subs(store, player, () {}),
+              DownloadsList(player),
             ],
           ),
         ),
@@ -162,4 +166,73 @@ class QueueList extends StatelessWidget {
             },
           ),
   );
+}
+
+class DownloadsList extends StatelessWidget {
+  final Player player;
+  const DownloadsList(this.player, {super.key});
+  @override
+  Widget build(BuildContext c) {
+    final dl = player.downloads;
+    if (dl == null) return const Center(child: Text('Noch keine Downloads'));
+    return AnimatedBuilder(
+      animation: dl,
+      builder: (c, _) => dl.items.isEmpty
+          ? const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'Noch keine Downloads\nTippe auf das Download-Symbol bei einer Episode, um sie offline verfügbar zu machen.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          : ListView.builder(
+              itemCount: dl.items.length,
+              itemBuilder: (c, i) {
+                final d = dl.items[i];
+                String size = '';
+                try {
+                  final len = (d.path.isEmpty ? null : __fileSize(d.path));
+                  if (len != null)
+                    size = ' · ${(len / 1024 / 1024).toStringAsFixed(1)} MB';
+                } catch (_) {}
+                return ListTile(
+                  leading: art(d.image, 48, d.podcast),
+                  title: Text(
+                    d.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text('${d.podcast}$size'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.play_arrow),
+                        tooltip: 'Offline abspielen',
+                        onPressed: () => player.play(d.toEpisode()),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Download löschen',
+                        onPressed: () => dl.delete(d.episodeId),
+                      ),
+                    ],
+                  ),
+                  onTap: () => player.play(d.toEpisode()),
+                );
+              },
+            ),
+    );
+  }
+}
+
+int? __fileSize(String path) {
+  try {
+    final f = File(path);
+    return f.existsSync() ? f.lengthSync() : null;
+  } catch (_) {
+    return null;
+  }
 }

@@ -1,5 +1,6 @@
 // Wiederverwendbare UI-Bausteine: Cover, Episode-Karten, Seekbar, MiniPlayer, Skeletons.
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../backend/models.dart';
 import '../backend/podcast_service.dart';
@@ -122,13 +123,23 @@ Widget art(String url, double s, [String label = '']) => Container(
             ),
           ),
         )
-      : Image.network(
-          cacheWidth: (s * 3).clamp(32, 600).round(),
-          url,
+      : CachedNetworkImage(
+          imageUrl: url,
+          memCacheWidth: (s * 3).clamp(32, 600).round(),
           width: s,
           height: s,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Center(
+          placeholder: (_, __) => Center(
+            child: Text(
+              label.isEmpty ? '🎙' : label[0].toUpperCase(),
+              style: TextStyle(
+                fontSize: s * .38,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xFF0B57D0),
+              ),
+            ),
+          ),
+          errorWidget: (_, __, ___) => Center(
             child: Text(
               label.isEmpty ? '🎙' : label[0].toUpperCase(),
               style: TextStyle(
@@ -332,16 +343,63 @@ Widget episodeCard(
                   );
                 },
               ),
-              IconButton(
-                icon: const Icon(Icons.download_outlined),
-                tooltip: 'Herunterladen',
-                onPressed: () => ScaffoldMessenger.of(c).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Downloads sind in dieser Version noch nicht verfügbar',
-                    ),
-                  ),
-                ),
+              AnimatedBuilder(
+                animation: player.downloads ?? player,
+                builder: (c, _) {
+                  final dl = player.downloads;
+                  final downloading = dl?.isDownloading(e.id) ?? false;
+                  final downloaded = dl?.isDownloaded(e.id) ?? false;
+                  return IconButton(
+                    icon: downloading
+                        ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              value: (dl!.progress[e.id] ?? 0) > 0
+                                  ? dl.progress[e.id]
+                                  : null,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Icon(
+                            downloaded
+                                ? Icons.check_circle
+                                : Icons.download_outlined,
+                            color: downloaded
+                                ? Theme.of(c).colorScheme.primary
+                                : null,
+                          ),
+                    tooltip: downloading
+                        ? 'Wird heruntergeladen…'
+                        : (downloaded
+                              ? 'Heruntergeladen – tippen zum Löschen'
+                              : 'Herunterladen'),
+                    onPressed: () async {
+                      final dl = player.downloads;
+                      if (dl == null) return;
+                      if (dl.isDownloading(e.id)) return;
+                      if (dl.isDownloaded(e.id)) {
+                        await dl.delete(e.id);
+                        if (c.mounted)
+                          ScaffoldMessenger.of(c).showSnackBar(
+                            const SnackBar(content: Text('Download gelöscht')),
+                          );
+                        return;
+                      }
+                      final ok = await dl.download(e);
+                      if (c.mounted)
+                        ScaffoldMessenger.of(c).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              ok
+                                  ? 'Episode heruntergeladen'
+                                  : 'Download fehlgeschlagen',
+                            ),
+                          ),
+                        );
+                    },
+                  );
+                },
               ),
             ],
           ),

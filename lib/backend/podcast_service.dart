@@ -247,6 +247,27 @@ Future<List<Podcast>> searchAll(String q) async {
 }
 
 Future<List<Episode>> fetchFeed(Podcast p) async {
+  // Feed-Cache (30 Min.): Start und Podcast-Ansichten sofort aus dem Cache, Netz nur bei Ablauf
+  try {
+    final sp = await SharedPreferences.getInstance();
+    final key = 'feedCache|${p.feedUrl}';
+    final raw = sp.getString(key);
+    if (raw != null) {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      final ts = (j['ts'] as num?)?.toInt() ?? 0;
+      if (DateTime.now().millisecondsSinceEpoch - ts < 30 * 60 * 1000) {
+        return (j['eps'] as List).map((e) => Episode.fromJson(Map<String, dynamic>.from(e))).toList();
+      }
+    }
+    final fresh = await _fetchFeedFromNet(p);
+    await sp.setString(key, jsonEncode({'ts': DateTime.now().millisecondsSinceEpoch, 'eps': fresh.map((e) => e.toJson()).toList()}));
+    return fresh;
+  } catch (_) {
+    return _fetchFeedFromNet(p);
+  }
+}
+
+Future<List<Episode>> _fetchFeedFromNet(Podcast p) async {
   final r = await http
       .get(Uri.parse(p.feedUrl), headers: {'User-Agent': 'PodcastsClone/1.0'})
       .timeout(const Duration(seconds: 10));

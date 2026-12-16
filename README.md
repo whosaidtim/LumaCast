@@ -28,6 +28,7 @@
   - Frei konfigurierbare Sprungintervalle für Vor- und Zurückspulen (5 Sek. bis 5 Min., sinnvoll skaliert)
   - Sleep-Timer, variable Geschwindigkeit (0,75×–2,0×) und ein großer, animierter Play/Pause-Knopf
   - **Google Cast:** Geräte im WLAN werden gefunden, die laufende Episode kann per Cast-V2-Protokoll an Chromecast/Android-TV geschickt und von dort gesteuert werden (Play/Pause, Seek)
+- **Episode Downloads:** Folgen werden im **Originalformat des Feeds** (MP3/AAC/OGG …) auf dem Gerät gespeichert und offline aus dem Tab *Downloads* abgespielt. Empfehlung: kein FLAC-Transcoding (würde komprimierte Podcasts nur aufblähen); verlustfrei bleibt, was der Feed liefert.
 - **Volle Datenhoheit (Import & Export):**
   - **`.json`-Backup:** Sicherung und Wiederherstellung der Abos als JSON
   - **`.opml`-Kompatibilität:** Problemloser Umzug deiner RSS-Feed-Liste von und zu anderen Podcast-Clients

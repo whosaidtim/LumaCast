@@ -33,17 +33,9 @@ class Store extends ChangeNotifier {
   Future<void> init() async {
     sp = await SharedPreferences.getInstance();
     final s = sp!.getString('subs');
+    final noSubsYet = s == null;
     if (s != null) {
       subs = (jsonDecode(s) as List).map((e) => Podcast.fromJson(e)).toList();
-    } else {
-      // Erster Start: Top-3 der echten Apple-Charts als Start-Abos (ohne Hartcodierung)
-      try {
-        subs = (await fetchTrending()).take(3).toList();
-        await sp!.setString(
-          'subs',
-          jsonEncode(subs.map((e) => e.toJson()).toList()),
-        );
-      } catch (_) {}
     }
     final pr = sp!.getString('progress');
     if (pr != null) {
@@ -71,6 +63,17 @@ class Store extends ChangeNotifier {
       } catch (_) {}
     }
     notifyListeners();
+    if (noSubsYet) {
+      // Erster Start: Top-3 der echten Apple-Charts als Start-Abos - NACH dem ersten
+      // UI-Update laden, damit die App sofort startet statt auf Netz zu warten.
+      () async {
+        try {
+          subs = (await fetchTrending()).take(3).toList();
+          await sp!.setString('subs', jsonEncode(subs.map((e) => e.toJson()).toList()));
+          notifyListeners();
+        } catch (_) {}
+      }();
+    }
   }
 
   Future<void> saveProgress(Episode e, Duration pos, Duration dur) async {
